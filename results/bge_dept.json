@@ -1,0 +1,103 @@
+{
+ "run": "bge_dept",
+ "encoder": "BAAI/bge-small-zh-v1.5",
+ "features": "text_dept",
+ "desc": "文字＋科別（論文設計）",
+ "params_M": 24.4,
+ "train_min": 0.5,
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 3.3052,
+   "val_MAP": 0.6783,
+   "val_MRR": 0.8112,
+   "val_Top3": 0.8652,
+   "val_nDCG@5": 0.7121,
+   "val_UrgentRecall@3": 0.3437,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 2,
+   "loss": 2.645,
+   "val_MAP": 0.7,
+   "val_MRR": 0.8256,
+   "val_Top3": 0.8774,
+   "val_nDCG@5": 0.7428,
+   "val_UrgentRecall@3": 0.3484,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 3,
+   "loss": 2.6068,
+   "val_MAP": 0.7128,
+   "val_MRR": 0.8299,
+   "val_Top3": 0.8749,
+   "val_nDCG@5": 0.7456,
+   "val_UrgentRecall@3": 0.3508,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 4,
+   "loss": 2.5897,
+   "val_MAP": 0.7152,
+   "val_MRR": 0.8319,
+   "val_Top3": 0.8754,
+   "val_nDCG@5": 0.7482,
+   "val_UrgentRecall@3": 0.3508,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 5,
+   "loss": 2.5813,
+   "val_MAP": 0.7185,
+   "val_MRR": 0.8371,
+   "val_Top3": 0.8769,
+   "val_nDCG@5": 0.7533,
+   "val_UrgentRecall@3": 0.3675,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  }
+ ],
+ "test": {
+  "all": {
+   "MAP": 0.7147,
+   "MRR": 0.8318,
+   "Top3": 0.8785,
+   "nDCG@5": 0.7591,
+   "UrgentRecall@3": 0.37,
+   "n": 2124,
+   "n_urgent": 473
+  },
+  "caregiver": {
+   "MAP": 0.6966,
+   "MRR": 0.7999,
+   "Top3": 0.8525,
+   "nDCG@5": 0.7231,
+   "UrgentRecall@3": 0.4861,
+   "n": 1644,
+   "n_urgent": 360
+  },
+  "patient": {
+   "MAP": 0.7825,
+   "MRR": 0.9512,
+   "Top3": 0.976,
+   "nDCG@5": 0.8824,
+   "UrgentRecall@3": 0.0,
+   "n": 480,
+   "n_urgent": 113
+  },
+  "yes_no": {
+   "MAP": 0.8438,
+   "MRR": 0.87,
+   "Top3": 0.9599,
+   "nDCG@5": 0.8978,
+   "UrgentRecall@3": null,
+   "n": 424,
+   "n_urgent": 0
+  }
+ }
+}

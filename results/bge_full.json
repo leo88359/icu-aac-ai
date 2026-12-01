@@ -1,0 +1,103 @@
+{
+ "run": "bge_full",
+ "encoder": "BAAI/bge-small-zh-v1.5",
+ "features": "text_full",
+ "desc": "文字＋完整臨床資料（本專案）",
+ "params_M": 24.4,
+ "train_min": 0.5,
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 3.2779,
+   "val_MAP": 0.7042,
+   "val_MRR": 0.833,
+   "val_Top3": 0.88,
+   "val_nDCG@5": 0.7338,
+   "val_UrgentRecall@3": 0.463,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 2,
+   "loss": 2.5868,
+   "val_MAP": 0.7493,
+   "val_MRR": 0.8528,
+   "val_Top3": 0.8845,
+   "val_nDCG@5": 0.7773,
+   "val_UrgentRecall@3": 0.5274,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 3,
+   "loss": 2.5263,
+   "val_MAP": 0.7807,
+   "val_MRR": 0.8658,
+   "val_Top3": 0.8881,
+   "val_nDCG@5": 0.7859,
+   "val_UrgentRecall@3": 0.5418,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 4,
+   "loss": 2.4958,
+   "val_MAP": 0.7889,
+   "val_MRR": 0.8683,
+   "val_Top3": 0.8881,
+   "val_nDCG@5": 0.7961,
+   "val_UrgentRecall@3": 0.5322,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 5,
+   "loss": 2.4813,
+   "val_MAP": 0.7949,
+   "val_MRR": 0.8719,
+   "val_Top3": 0.8871,
+   "val_nDCG@5": 0.8018,
+   "val_UrgentRecall@3": 0.5418,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  }
+ ],
+ "test": {
+  "all": {
+   "MAP": 0.7932,
+   "MRR": 0.8727,
+   "Top3": 0.8911,
+   "nDCG@5": 0.8065,
+   "UrgentRecall@3": 0.5751,
+   "n": 2124,
+   "n_urgent": 473
+  },
+  "caregiver": {
+   "MAP": 0.7584,
+   "MRR": 0.8429,
+   "Top3": 0.8659,
+   "nDCG@5": 0.7636,
+   "UrgentRecall@3": 0.6694,
+   "n": 1644,
+   "n_urgent": 360
+  },
+  "patient": {
+   "MAP": 0.924,
+   "MRR": 0.9848,
+   "Top3": 0.9856,
+   "nDCG@5": 0.9533,
+   "UrgentRecall@3": 0.2743,
+   "n": 480,
+   "n_urgent": 113
+  },
+  "yes_no": {
+   "MAP": 0.8779,
+   "MRR": 0.8982,
+   "Top3": 0.9811,
+   "nDCG@5": 0.9207,
+   "UrgentRecall@3": null,
+   "n": 424,
+   "n_urgent": 0
+  }
+ }
+}

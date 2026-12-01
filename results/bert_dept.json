@@ -1,0 +1,103 @@
+{
+ "run": "bert_dept",
+ "encoder": "bert-base-chinese",
+ "features": "text_dept",
+ "desc": "論文原模型（Google 中文 BERT）＋科別",
+ "params_M": 102.8,
+ "train_min": 1.5,
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 3.2248,
+   "val_MAP": 0.7028,
+   "val_MRR": 0.8254,
+   "val_Top3": 0.8886,
+   "val_nDCG@5": 0.7354,
+   "val_UrgentRecall@3": 0.3795,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 2,
+   "loss": 2.6362,
+   "val_MAP": 0.7095,
+   "val_MRR": 0.8242,
+   "val_Top3": 0.8739,
+   "val_nDCG@5": 0.7435,
+   "val_UrgentRecall@3": 0.4558,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 3,
+   "loss": 2.6013,
+   "val_MAP": 0.7042,
+   "val_MRR": 0.8248,
+   "val_Top3": 0.8739,
+   "val_nDCG@5": 0.7499,
+   "val_UrgentRecall@3": 0.4153,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 4,
+   "loss": 2.5831,
+   "val_MAP": 0.723,
+   "val_MRR": 0.8415,
+   "val_Top3": 0.8881,
+   "val_nDCG@5": 0.7604,
+   "val_UrgentRecall@3": 0.4033,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  },
+  {
+   "epoch": 5,
+   "loss": 2.5741,
+   "val_MAP": 0.726,
+   "val_MRR": 0.843,
+   "val_Top3": 0.8856,
+   "val_nDCG@5": 0.7652,
+   "val_UrgentRecall@3": 0.4057,
+   "val_n": 2103,
+   "val_n_urgent": 419
+  }
+ ],
+ "test": {
+  "all": {
+   "MAP": 0.7239,
+   "MRR": 0.8379,
+   "Top3": 0.8865,
+   "nDCG@5": 0.7693,
+   "UrgentRecall@3": 0.4292,
+   "n": 2124,
+   "n_urgent": 473
+  },
+  "caregiver": {
+   "MAP": 0.7083,
+   "MRR": 0.8077,
+   "Top3": 0.8627,
+   "nDCG@5": 0.7368,
+   "UrgentRecall@3": 0.5639,
+   "n": 1644,
+   "n_urgent": 360
+  },
+  "patient": {
+   "MAP": 0.7829,
+   "MRR": 0.9512,
+   "Top3": 0.976,
+   "nDCG@5": 0.8807,
+   "UrgentRecall@3": 0.0,
+   "n": 480,
+   "n_urgent": 113
+  },
+  "yes_no": {
+   "MAP": 0.8525,
+   "MRR": 0.8827,
+   "Top3": 0.9646,
+   "nDCG@5": 0.922,
+   "UrgentRecall@3": null,
+   "n": 424,
+   "n_urgent": 0
+  }
+ }
+}

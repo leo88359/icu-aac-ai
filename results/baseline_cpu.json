@@ -36,7 +36,7 @@
    "n": 424,
    "n_urgent": 0
   },
-  "train_sec": 12.4
+  "train_sec": 24.1
  },
  "text_dept": {
   "all": {
@@ -75,7 +75,7 @@
    "n": 424,
    "n_urgent": 0
   },
-  "train_sec": 19.1
+  "train_sec": 38.1
  },
  "text_full": {
   "all": {
@@ -114,6 +114,6 @@
    "n": 424,
    "n_urgent": 0
   },
-  "train_sec": 20.5
+  "train_sec": 41.5
  }
 }
