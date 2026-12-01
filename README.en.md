@@ -53,20 +53,20 @@ Every suggestion also shows an **AI rationale** (e.g., "SpO₂ 89%, −7 in 10 m
 ```mermaid
 flowchart TB
   subgraph Data["Data (all simulated)"]
-    T[21 medical/surgical case templates] --> S[Case simulator<br/>200 cases]
-    R[39 clinical rules<br/>reviewed by an RT] --> L[Multi-label graded labels]
-    Q[Caregiver question bank<br/>Taiwanese Mandarin + ASR typos] --> L
+    T["21 case<br/>templates"] --> S["Case simulator<br/>200 cases"]
+    R["39 clinical rules<br/>RT-reviewed"] --> L["Multi-label<br/>graded labels"]
+    Q["Question bank<br/>colloquial + ASR typos"] --> L
     S --> L
   end
-  L --> D[(~14,000 examples<br/>split by case 70/15/15)]
-  D --> M[Training: bge-small-zh-v1.5<br/>+ clinical feature fusion<br/>ListNet ranking loss]
-  M --> O[ONNX int8 24 MB]
+  L --> D[("~14,000 examples<br/>split by case")]
+  D --> M["Training<br/>bge-small-zh<br/>+ clinical features"]
+  M --> O["ONNX int8<br/>24 MB"]
   subgraph App["PWA (offline in-browser inference)"]
-    O --> I[ONNX Runtime Web]
-    V[Simulated monitor] --> I
-    A[Speech recognition] --> I
-    I --> G[Rule layer: remove N/A<br/>pin urgent, label NPO]
-    G --> U[Patient taps → speech synthesis]
+    O --> I["ONNX<br/>Runtime Web"]
+    V["Simulated<br/>monitor"] --> I
+    A["Speech<br/>recognition"] --> I
+    I --> G["Rule layer<br/>pin urgent<br/>label NPO"]
+    G --> U["Patient taps<br/>speech output"]
   end
 ```
 
