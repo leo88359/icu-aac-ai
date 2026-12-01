@@ -1,0 +1,365 @@
+# 醫護問句庫：意圖 → 答案範圍＋問句說法
+#   scope       這個問題可以回答的答案類別或代碼
+#   prior       問句本身就暗示的答案（加分 1），例如「早餐」→ 稀飯、饅頭
+#   yn          是非題：pos/neg 為肯定與否定答案，predicate 為「病人狀態上應該回答肯定」的條件
+#   after       多輪追問：只在上一輪選了這些答案後才會出現
+#   phrasings   問句說法；每個意圖最後約 20% 的說法保留給測試集（模型訓練時沒看過）
+#   {t}         會隨機代入稱謂（阿伯、阿姨、爺爺、王先生…）或空白
+
+caregiver_intents:
+  - id: ask_food
+    scope: [FOOD]
+    phrasings:
+      - "{t}你想吃什麼"
+      - "{t}等一下想吃什麼"
+      - "{t}你肚子餓了想吃點什麼"
+      - "想吃什麼跟我說"
+      - "{t}有沒有特別想吃的東西"
+      - "{t}要吃什麼呢"
+      - "今天想吃啥"
+      - "{t}你現在最想吃什麼"
+      - "{t}吃的方面有想要什麼嗎"
+      - "如果可以吃的話你想吃什麼"
+      - "{t}你想要吃點什麼東西"
+      - "{t}想吃的東西是哪一種"
+      - "{t}餐點想吃哪一種"
+      - "{t}你嘴饞想吃什麼"
+      - "{t}之後可以吃東西的話想先吃什麼"
+
+  - id: ask_breakfast
+    scope: [FOOD]
+    prior: {FOOD_CONGEE: 1, FOOD_MANTOU: 1, FOOD_BREAD: 1, FOOD_MILK: 1}
+    phrasings:
+      - "{t}早餐想吃什麼"
+      - "{t}明天早上想吃什麼"
+      - "早餐要吃啥"
+      - "{t}你早餐習慣吃什麼"
+      - "{t}早上想吃點什麼"
+      - "{t}明天早餐要幫你準備什麼"
+      - "早點想吃什麼"
+      - "{t}早餐想吃鹹的還是甜的"
+
+  - id: ask_lunch_dinner
+    scope: [FOOD]
+    prior: {FOOD_RICE: 1, FOOD_BENTO: 1, FOOD_NOODLE: 1, FOOD_SOUP: 1}
+    phrasings:
+      - "{t}午餐想吃什麼"
+      - "{t}晚餐想吃什麼"
+      - "晚上想吃啥"
+      - "{t}中午要吃什麼"
+      - "{t}今天晚餐想吃點什麼"
+      - "{t}午飯想吃什麼呢"
+      - "晚飯想要吃什麼"
+      - "{t}你中午想吃飯還是吃麵"
+
+  - id: ask_drink
+    scope: [FOOD]
+    prior: {FOOD_MILK: 2, FOOD_JUICE: 2, FOOD_DRINK: 2, FOOD_SOUP: 1}
+    phrasings:
+      - "{t}想喝什麼"
+      - "{t}你想喝點什麼"
+      - "要喝什麼飲料嗎"
+      - "{t}有想喝的東西嗎"
+      - "{t}口渴想喝什麼"
+      - "{t}想喝牛奶還是果汁"
+
+  - id: ask_where
+    scope: [BODY]
+    phrasings:
+      - "{t}你哪裡不舒服"
+      - "{t}哪邊不舒服"
+      - "{t}你什麼地方不舒服呢"
+      - "哪裡不舒服指給我看"
+      - "{t}身體哪裡不對勁"
+      - "{t}是哪個地方不舒服"
+      - "{t}哪裡怪怪的"
+      - "你現在哪個部位不舒服"
+      - "{t}告訴我哪裡不舒服好不好"
+      - "{t}身體哪邊難過"
+      - "{t}不舒服的地方在哪裡"
+      - "{t}你是哪邊在不舒服"
+      - "{t}哪裡讓你不舒服"
+      - "{t}是身體哪裡有問題嗎"
+
+  - id: ask_where_pain
+    scope: [BODY]
+    prior: {BODY_WOUND: 1}
+    phrasings:
+      - "{t}你哪裡痛"
+      - "{t}哪邊會痛"
+      - "{t}你目前哪裡會痛"
+      - "痛的地方在哪裡"
+      - "{t}是哪裡在痛"
+      - "{t}哪個地方痛痛的"
+      - "{t}你說會痛是痛在哪裡"
+      - "{t}痛在哪邊"
+      - "{t}哪裡最痛"
+
+  - id: ask_feeling
+    scope: [SENSE]
+    phrasings:
+      - "{t}你現在覺得怎麼樣"
+      - "{t}有什麼不舒服的感覺"
+      - "{t}你現在感覺如何"
+      - "現在覺得哪裡不對勁"
+      - "{t}身體感覺怎麼樣"
+      - "{t}你今天感覺怎麼樣"
+      - "{t}有沒有哪裡覺得不舒服"
+      - "{t}是什麼樣的不舒服"
+      - "{t}你覺得還好嗎"
+      - "{t}現在身體狀況怎麼樣"
+      - "{t}你最近覺得如何"
+      - "{t}有沒有什麼感覺要跟我說"
+      - "{t}你覺得哪裡怪怪的"
+      - "{t}現在舒不舒服"
+
+  - id: ask_need
+    scope: [NEED]
+    phrasings:
+      - "{t}你想要做什麼"
+      - "{t}需要什麼幫忙嗎"
+      - "{t}有什麼需要嗎"
+      - "{t}想要我幫你做什麼"
+      - "要我幫你什麼"
+      - "{t}你有什麼需求"
+      - "{t}需要我幫你什麼"
+      - "{t}有沒有想要做的事"
+      - "{t}還需要什麼嗎"
+      - "{t}要幫你弄什麼"
+      - "{t}我可以幫你做什麼"
+      - "{t}你想要怎麼樣"
+
+  - id: ask_why_call
+    scope: [NEED, SENSE, PERSON]
+    phrasings:
+      - "{t}你找我有什麼事"
+      - "{t}你找我過來要幹嘛"
+      - "{t}叫我是有什麼事嗎"
+      - "{t}按鈴是要做什麼"
+      - "怎麼了找我什麼事"
+      - "{t}你找我想做什麼"
+      - "{t}你叫我過來是怎麼了"
+      - "{t}有什麼事要跟我說"
+      - "{t}你剛剛在叫我嗎什麼事"
+      - "{t}怎麼了嗎"
+      - "{t}發生什麼事了"
+
+  - id: ask_why_call_staff
+    scope: [NEED, SENSE]
+    prior: {NEED_SUCTION: 1}
+    phrasings:
+      - "{t}你想找呼吸治療師做什麼"
+      - "{t}你找護理師過來想幹嘛"
+      - "{t}你想找醫生是要問什麼"
+      - "{t}要找護理師是有什麼事"
+      - "{t}你說要找醫生是怎麼了"
+      - "{t}找呼吸治療師要做什麼呢"
+
+  - id: ask_who
+    scope: [PERSON]
+    phrasings:
+      - "{t}你想找誰"
+      - "{t}要找哪一位"
+      - "{t}想見誰嗎"
+      - "{t}你想要誰來"
+      - "要幫你叫誰過來"
+      - "{t}你在找誰"
+      - "{t}想要找哪個人"
+
+  - id: ask_mood
+    scope: [SOCIAL]
+    prior: {}
+    extra_scope_ids: [SENSE_OK, SENSE_TIRED, SENSE_NOSLEEP]
+    phrasings:
+      - "{t}你心情怎麼樣"
+      - "{t}今天心情好嗎"
+      - "{t}你還好嗎"
+      - "{t}心裡有沒有什麼想說的"
+      - "{t}會不會害怕"
+      - "{t}你現在心情如何"
+      - "{t}住在這裡還習慣嗎"
+
+  # ── 是非題：答案取決於病人當下狀態 ──
+  - id: yn_pain
+    scope: [YN]
+    yn: {pos: [YN_GOOD, YN_YES, YN_HAVE], neg: [YN_NOTGOOD, YN_NO, YN_NOTHAVE], predicate: "cpot >= 3"}
+    phrasings:
+      - "{t}會不會痛"
+      - "{t}你現在會痛嗎"
+      - "{t}有沒有哪裡痛"
+      - "{t}傷口會痛嗎"
+      - "{t}痛不痛"
+      - "{t}還會痛嗎"
+      - "{t}你是不是在痛"
+
+  - id: yn_sob
+    scope: [YN]
+    yn: {pos: [YN_GOOD, YN_YES, YN_HAVE], neg: [YN_NOTGOOD, YN_NO, YN_NOTHAVE], predicate: "rr >= 28 or spo2 < 90 or vent_alarm in ['low_vt','high_rr']"}
+    phrasings:
+      - "{t}會不會喘"
+      - "{t}你現在會喘嗎"
+      - "{t}呼吸會不會很累"
+      - "{t}有沒有覺得吸不到氣"
+      - "{t}呼吸順不順"
+      - "{t}是不是很喘"
+
+  - id: yn_suction
+    scope: [YN]
+    yn: {pos: [YN_WANT, YN_YES, YN_GOOD], neg: [YN_NOTWANT, YN_NO, YN_NOTGOOD], predicate: "vent_alarm == 'high_pressure' or (secretion in ['moderate','copious'] and min_since_suction >= 120)"}
+    phrasings:
+      - "{t}要不要抽痰"
+      - "{t}需要幫你抽痰嗎"
+      - "{t}有痰嗎要不要抽"
+      - "{t}痰多不多要抽一下嗎"
+      - "{t}我幫你抽痰好不好"
+
+  - id: yn_cold
+    scope: [YN]
+    yn: {pos: [YN_GOOD, YN_YES], neg: [YN_NOTGOOD, YN_NO], predicate: "temp <= 36.0 or d_temp >= 0.8"}
+    phrasings:
+      - "{t}會不會冷"
+      - "{t}你覺得冷嗎"
+      - "{t}要不要多蓋一件被子"
+      - "{t}冷不冷"
+
+  - id: yn_hot
+    scope: [YN]
+    yn: {pos: [YN_GOOD, YN_YES], neg: [YN_NOTGOOD, YN_NO], predicate: "temp >= 38.3 and d_temp < 0.8"}
+    phrasings:
+      - "{t}會不會熱"
+      - "{t}你覺得熱嗎"
+      - "{t}熱不熱"
+      - "{t}要不要把被子拿掉"
+
+  - id: yn_turn
+    scope: [YN]
+    yn: {pos: [YN_WANT, YN_YES, YN_GOOD], neg: [YN_NOTWANT, YN_NO, YN_NOTGOOD], predicate: "min_since_turn >= 120"}
+    phrasings:
+      - "{t}要不要翻身"
+      - "{t}要幫你翻個身嗎"
+      - "{t}躺累了要不要換個姿勢"
+      - "{t}我幫你翻身好嗎"
+
+  - id: yn_thirsty
+    scope: [YN]
+    yn: {pos: [YN_GOOD, YN_YES], neg: [YN_NOTGOOD, YN_NO], predicate: "diet_order == 'NPO' or temp >= 38.3"}
+    phrasings:
+      - "{t}會不會口渴"
+      - "{t}嘴巴乾不乾"
+      - "{t}你口渴嗎"
+      - "{t}要不要幫你沾濕嘴巴"
+
+  - id: yn_toilet
+    scope: [YN]
+    yn: {pos: [YN_WANT, YN_YES, YN_HAVE], neg: [YN_NOTWANT, YN_NO, YN_NOTHAVE], predicate: "(not has_foley and hours_since_void >= 4) or days_since_bm >= 3"}
+    phrasings:
+      - "{t}想不想上廁所"
+      - "{t}要不要尿尿"
+      - "{t}有沒有想大便"
+      - "{t}要不要換尿布"
+
+  - id: yn_family
+    scope: [YN]
+    yn: {pos: [YN_WANT, YN_YES], neg: [YN_NOTWANT, YN_NO], predicate: "(not family_visited_today and hour_of_day >= 14) or rass >= 1 or days_in_icu >= 5"}
+    phrasings:
+      - "{t}要不要幫你打電話給家人"
+      - "{t}想不想見家人"
+      - "{t}要我幫你聯絡家屬嗎"
+      - "{t}想家人了嗎"
+
+  # ── 多輪追問 ──
+  - id: fu_body_sense
+    scope: [SENSE]
+    after: [BODY]
+    body_prior:
+      BODY_HEAD: [SENSE_PAIN, SENSE_DIZZY]
+      BODY_EYE: [SENSE_PAIN, SENSE_ITCH]
+      BODY_MOUTH: [SENSE_DRYMOUTH, SENSE_TUBE, SENSE_PAIN]
+      BODY_THROAT: [SENSE_PAIN, SENSE_SPUTUM, SENSE_DRYMOUTH]
+      BODY_NECK: [SENSE_SORE, SENSE_PAIN]
+      BODY_SHOULDER: [SENSE_SORE, SENSE_PAIN]
+      BODY_CHEST: [SENSE_TIGHT, SENSE_PAIN, SENSE_CHESTPAIN]
+      BODY_HEART: [SENSE_PALP, SENSE_TIGHT, SENSE_CHESTPAIN]
+      BODY_BREATH: [SENSE_SOB, SENSE_AIRHUNGER, SENSE_SPUTUM]
+      BODY_BACK: [SENSE_SORE, SENSE_PAIN, SENSE_ITCH]
+      BODY_WAIST: [SENSE_SORE, SENSE_PAIN]
+      BODY_ABD: [SENSE_BLOAT, SENSE_PAIN, SENSE_NAUSEA, SENSE_HUNGRY]
+      BODY_BUTT: [SENSE_SORE, SENSE_PAIN, SENSE_ITCH]
+      BODY_HAND_L: [SENSE_NUMB, SENSE_SORE, SENSE_PAIN, SENSE_ITCH]
+      BODY_HAND_R: [SENSE_NUMB, SENSE_SORE, SENSE_PAIN, SENSE_ITCH]
+      BODY_LEG_L: [SENSE_NUMB, SENSE_SORE, SENSE_PAIN]
+      BODY_LEG_R: [SENSE_NUMB, SENSE_SORE, SENSE_PAIN]
+      BODY_WOUND: [SENSE_PAIN, SENSE_ITCH, SENSE_NUMB]
+      BODY_TRACH: [SENSE_PAIN, SENSE_SPUTUM, SENSE_ITCH]
+      BODY_LINE: [SENSE_PAIN, SENSE_ITCH]
+      BODY_FOLEY: [SENSE_PAIN, SENSE_BLOAT]
+    phrasings:
+      - "{t}那裡怎麼了"
+      - "{t}是什麼樣的感覺"
+      - "{t}那邊是痛還是痠"
+      - "那裡覺得怎麼樣"
+      - "{t}是怎麼個不舒服法"
+      - "{t}那個地方什麼感覺"
+      - "{t}那邊是怎樣不舒服"
+      - "{t}是哪一種不舒服"
+
+  - id: fu_level
+    scope: [LEVEL]
+    after: [SENSE_ITCH, SENSE_SORE, SENSE_NUMB, SENSE_BLOAT, SENSE_DIZZY, SENSE_TIGHT, SENSE_SOB]
+    phrasings:
+      - "{t}有多嚴重"
+      - "{t}很嚴重嗎"
+      - "{t}比剛才好一點了嗎"
+      - "{t}嚴不嚴重"
+      - "{t}是一點點還是很厲害"
+      - "{t}有比較好嗎"
+
+  - id: fu_eat_food
+    scope: [FOOD]
+    after: [NEED_EAT, SENSE_HUNGRY]
+    phrasings:
+      - "{t}那想吃什麼"
+      - "{t}好那你要吃什麼"
+      - "{t}想吃哪一種"
+      - "{t}餓了想吃點什麼"
+
+patient_initiated:
+  # 病人主動模式：病人按大類按鈕，模型輸入文字為按鈕名稱
+  # prior：沒有任何臨床事件時的常見需求（ICU 病人最常主動表達的項目）
+  - id: pi_home
+    text: "【病人主動】首頁"
+    scope: [SENSE, NEED, PERSON, BODY]
+    prior: {NEED_SUCTION: 1, NEED_TURN: 1, NEED_MOISTEN: 1, SENSE_PAIN: 1, PERSON_NURSE: 1}
+  - id: pi_uncomfortable
+    text: "【病人主動】身體不舒服"
+    scope: [SENSE, BODY]
+    prior: {SENSE_PAIN: 1, SENSE_SOB: 1, SENSE_SORE: 1}
+  - id: pi_want
+    text: "【病人主動】我想要"
+    scope: [NEED]
+    prior: {NEED_TURN: 1, NEED_SUCTION: 1, NEED_MOISTEN: 1, NEED_WATER: 1}
+  - id: pi_person
+    text: "【病人主動】找人"
+    scope: [PERSON]
+    prior: {PERSON_FAMILY: 1, PERSON_NURSE: 1}
+  - id: pi_mood
+    text: "【病人主動】心情"
+    scope: [SOCIAL]
+    prior: {SOCIAL_FINE: 1, SOCIAL_THANKS: 1, SOCIAL_SCARED: 1}
+
+honorifics: ["", "", "", "阿伯，", "阿姨，", "爺爺，", "奶奶，", "先生，", "小姐，", "大哥，", "大姐，", "王先生，", "陳小姐，", "林伯伯，", "張媽媽，", "李大哥，"]
+
+# 語音辨識常見錯字（以低機率替換，模擬 ASR 誤差）
+asr_noise:
+  什麼: [甚麼, 神麼, 什麽]
+  不舒服: [不熟服, 不書服]
+  哪裡: [那裡, 哪哩]
+  哪邊: [那邊]
+  想吃: [想痴, 響吃]
+  抽痰: [抽談, 抽彈]
+  翻身: [翻深, 番身]
+  口渴: [口可]
+  喘: [轉, 串]
+  痛: [通]
+  護理師: [護理士, 胡立師]
+  呼吸治療師: [呼吸治療室]

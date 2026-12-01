@@ -1,0 +1,313 @@
+# 病例範本：模擬器依此隨機產生約 200 個內外科病例
+# 每個範本定義「這類病人」的基本資料分布、生理基準值與常見事件
+#   airway / diet / vent_mode / secretion：選項與機率權重
+#   vitals：基準值 [平均, 標準差]
+#   events：此類病人較常發生的事件與相對權重（事件定義在 simulator.py）
+#   narrative：病例摘要句型，{} 由模擬器填入
+
+templates:
+  # ═════════ 內科 ═════════
+  - id: pneumonia_rf
+    department: 胸腔內科
+    diagnosis: [社區型肺炎合併急性呼吸衰竭, 醫療照護相關肺炎合併呼吸衰竭]
+    age: [55, 92]
+    airway: {ett: 0.85, trach: 0.15}
+    diet: {NPO: 0.3, tube_feeding: 0.6, full_liquid: 0.1}
+    vent_mode: {VC-AC: 0.4, PC-AC: 0.3, PSV: 0.3}
+    fio2: [0.35, 0.7]
+    peep: [6, 12]
+    secretion: {small: 0.2, moderate: 0.45, copious: 0.35}
+    vitals: {hr: [102, 12], spo2: [94, 2], rr: [24, 4], sbp: [122, 15], temp: [37.9, 0.6]}
+    events: {desat: 3, secretion_buildup: 4, high_pressure: 3, fever: 3, tachypnea: 2, tachycardia: 1}
+    narrative: "{age} 歲{sex}性，因{diagnosis}入住 ICU，{airway_text}第 {days_intubated} 天，痰液{secretion_text}。"
+
+  - id: copd_ae
+    department: 胸腔內科
+    diagnosis: [慢性阻塞性肺病急性惡化合併高碳酸血症呼吸衰竭]
+    age: [60, 90]
+    airway: {ett: 0.8, trach: 0.2}
+    diet: {NPO: 0.2, tube_feeding: 0.5, full_liquid: 0.2, soft: 0.1}
+    vent_mode: {VC-AC: 0.35, PC-AC: 0.25, PSV: 0.3, T-piece: 0.1}
+    fio2: [0.28, 0.45]
+    peep: [5, 8]
+    secretion: {small: 0.3, moderate: 0.4, copious: 0.3}
+    vitals: {hr: [98, 12], spo2: [92, 2], rr: [22, 5], sbp: [132, 18], temp: [37.2, 0.5]}
+    events: {tachypnea: 4, desat: 2, secretion_buildup: 3, high_pressure: 2, low_vt: 2, agitation: 1}
+    narrative: "{age} 歲{sex}性，COPD 病史多年，此次{diagnosis}，{airway_text}第 {days_intubated} 天，目前 {vent_mode} 模式。"
+
+  - id: ards
+    department: 胸腔內科
+    diagnosis: [急性呼吸窘迫症候群（流感病毒肺炎）, 急性呼吸窘迫症候群（吸入性肺炎）]
+    age: [35, 80]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.3, tube_feeding: 0.7}
+    vent_mode: {VC-AC: 0.6, PC-AC: 0.4}
+    fio2: [0.5, 0.9]
+    peep: [10, 16]
+    secretion: {small: 0.4, moderate: 0.4, copious: 0.2}
+    vitals: {hr: [108, 12], spo2: [91, 2], rr: [26, 4], sbp: [118, 14], temp: [38.0, 0.6]}
+    events: {desat: 5, tachypnea: 3, fever: 2, tachycardia: 2, low_vt: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}，FiO2 {fio2} 合併 PEEP {peep}，{airway_text}第 {days_intubated} 天。"
+
+  - id: weaning_trach
+    department: 胸腔內科
+    diagnosis: [長期呼吸器依賴（已氣切）脫離訓練中]
+    age: [60, 92]
+    airway: {trach: 1.0}
+    diet: {tube_feeding: 0.6, soft: 0.25, full_liquid: 0.15}
+    vent_mode: {PSV: 0.4, CPAP: 0.2, trach_collar: 0.4}
+    fio2: [0.25, 0.4]
+    peep: [5, 6]
+    secretion: {small: 0.3, moderate: 0.5, copious: 0.2}
+    vitals: {hr: [90, 10], spo2: [96, 2], rr: [20, 4], sbp: [128, 15], temp: [37.0, 0.4]}
+    events: {secretion_buildup: 4, turn_due: 3, tachypnea: 2, constipation: 2, void_due: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}，氣切後第 {days_intubated} 天，目前 {vent_mode} 訓練。"
+
+  - id: chf
+    department: 心臟內科
+    diagnosis: [急性失償性心臟衰竭合併肺水腫]
+    age: [55, 90]
+    airway: {ett: 0.95, trach: 0.05}
+    diet: {NPO: 0.3, tube_feeding: 0.4, full_liquid: 0.2, soft: 0.1}
+    vent_mode: {VC-AC: 0.4, PC-AC: 0.3, PSV: 0.3}
+    fio2: [0.4, 0.7]
+    peep: [8, 12]
+    secretion: {small: 0.3, moderate: 0.5, copious: 0.2}
+    vitals: {hr: [106, 14], spo2: [93, 2], rr: [24, 4], sbp: [110, 20], temp: [36.8, 0.4]}
+    events: {desat: 3, tachycardia: 3, hypotension: 2, tachypnea: 2, chest_tightness: 2}
+    narrative: "{age} 歲{sex}性，{diagnosis}，使用利尿劑中，{airway_text}第 {days_intubated} 天。"
+
+  - id: ami_cs
+    department: 心臟內科
+    diagnosis: [急性心肌梗塞合併心因性休克（心導管術後）]
+    age: [45, 85]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.6, tube_feeding: 0.4}
+    vent_mode: {VC-AC: 0.6, PC-AC: 0.4}
+    fio2: [0.4, 0.6]
+    peep: [6, 10]
+    secretion: {small: 0.5, moderate: 0.4, copious: 0.1}
+    vitals: {hr: [100, 15], spo2: [95, 2], rr: [20, 4], sbp: [96, 14], temp: [36.9, 0.4]}
+    events: {hypotension: 4, tachycardia: 3, chest_tightness: 3, desat: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}，使用升壓劑中，{airway_text}第 {days_intubated} 天。"
+
+  - id: gi_bleed
+    department: 腸胃內科
+    diagnosis: [上消化道出血合併出血性休克, 肝硬化食道靜脈瘤出血]
+    age: [40, 85]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.8, clear_liquid: 0.2}
+    vent_mode: {VC-AC: 0.5, PSV: 0.5}
+    fio2: [0.3, 0.45]
+    peep: [5, 8]
+    secretion: {none: 0.2, small: 0.5, moderate: 0.3}
+    vitals: {hr: [108, 14], spo2: [97, 1.5], rr: [20, 3], sbp: [100, 15], temp: [36.8, 0.4]}
+    events: {hypotension: 4, tachycardia: 3, nausea: 3, constipation: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}，內視鏡止血後，{airway_text}保護呼吸道第 {days_intubated} 天。"
+
+  - id: pancreatitis
+    department: 腸胃內科
+    diagnosis: [重症急性胰臟炎]
+    age: [35, 75]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.6, tube_feeding: 0.4}
+    vent_mode: {VC-AC: 0.5, PC-AC: 0.3, PSV: 0.2}
+    fio2: [0.35, 0.6]
+    peep: [6, 10]
+    secretion: {small: 0.5, moderate: 0.4, copious: 0.1}
+    vitals: {hr: [112, 12], spo2: [94, 2], rr: [24, 4], sbp: [112, 16], temp: [38.2, 0.6]}
+    events: {pain_flare: 4, abd_distension: 4, fever: 3, nausea: 2, tachycardia: 2}
+    narrative: "{age} 歲{sex}性，{diagnosis}，腹痛腹脹明顯，{airway_text}第 {days_intubated} 天。"
+
+  - id: sepsis_uti
+    department: 感染科
+    diagnosis: [泌尿道感染併敗血性休克, 膽道感染併敗血性休克]
+    age: [55, 92]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.4, tube_feeding: 0.6}
+    vent_mode: {VC-AC: 0.5, PC-AC: 0.3, PSV: 0.2}
+    fio2: [0.35, 0.6]
+    peep: [6, 10]
+    secretion: {small: 0.4, moderate: 0.4, copious: 0.2}
+    vitals: {hr: [112, 14], spo2: [95, 2], rr: [24, 4], sbp: [98, 16], temp: [38.4, 0.7]}
+    events: {fever: 4, chills: 3, hypotension: 3, tachycardia: 3}
+    narrative: "{age} 歲{sex}性，{diagnosis}，抗生素治療中，{airway_text}第 {days_intubated} 天。"
+
+  - id: aki_overload
+    department: 腎臟科
+    diagnosis: [急性腎損傷合併體液過量（連續性透析中）, 末期腎病合併肺水腫]
+    age: [50, 88]
+    airway: {ett: 0.9, trach: 0.1}
+    diet: {NPO: 0.2, tube_feeding: 0.5, soft: 0.3}
+    vent_mode: {VC-AC: 0.4, PSV: 0.6}
+    fio2: [0.35, 0.55]
+    peep: [6, 10]
+    secretion: {small: 0.4, moderate: 0.4, copious: 0.2}
+    vitals: {hr: [96, 12], spo2: [94, 2], rr: [22, 4], sbp: [138, 20], temp: [36.8, 0.4]}
+    events: {desat: 2, itch: 3, hypotension: 2, nausea: 2, turn_due: 2}
+    narrative: "{age} 歲{sex}性，{diagnosis}，{airway_text}第 {days_intubated} 天，有尿管：{foley_text}。"
+
+  - id: neuro_medical
+    department: 神經內科
+    diagnosis: [腦幹中風術後呼吸道保護, 癲癇重積狀態控制後]
+    age: [45, 88]
+    airway: {ett: 0.7, trach: 0.3}
+    diet: {tube_feeding: 0.8, NPO: 0.2}
+    vent_mode: {PSV: 0.6, VC-AC: 0.4}
+    fio2: [0.25, 0.4]
+    peep: [5, 6]
+    secretion: {small: 0.2, moderate: 0.5, copious: 0.3}
+    vitals: {hr: [88, 10], spo2: [96, 1.5], rr: [18, 3], sbp: [145, 18], temp: [37.1, 0.4]}
+    events: {secretion_buildup: 4, turn_due: 3, headache: 2, agitation: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}，意識清醒可遵從指令，{airway_text}第 {days_intubated} 天。"
+
+  # ═════════ 外科 ═════════
+  - id: perforated_viscus
+    department: 一般外科
+    diagnosis: [消化性潰瘍穿孔術後, 大腸穿孔合併腹膜炎術後]
+    age: [45, 88]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.8, clear_liquid: 0.2}
+    surgery_site: abdomen
+    vent_mode: {VC-AC: 0.4, PSV: 0.6}
+    fio2: [0.3, 0.5]
+    peep: [5, 8]
+    secretion: {small: 0.4, moderate: 0.4, copious: 0.2}
+    vitals: {hr: [104, 12], spo2: [96, 1.5], rr: [22, 4], sbp: [118, 16], temp: [38.0, 0.6]}
+    events: {pain_flare: 4, analgesic_wearoff: 3, abd_distension: 3, fever: 2, nausea: 2}
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，{airway_text}，禁食中。"
+
+  - id: whipple
+    department: 一般外科
+    diagnosis: [胰十二指腸切除術（Whipple）後, 肝部分切除術後]
+    age: [45, 80]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.7, clear_liquid: 0.3}
+    surgery_site: abdomen
+    vent_mode: {PSV: 0.6, CPAP: 0.2, VC-AC: 0.2}
+    fio2: [0.3, 0.45]
+    peep: [5, 6]
+    secretion: {small: 0.5, moderate: 0.4, copious: 0.1}
+    vitals: {hr: [96, 10], spo2: [97, 1.5], rr: [20, 3], sbp: [126, 14], temp: [37.5, 0.5]}
+    events: {pain_flare: 4, analgesic_wearoff: 4, abd_distension: 2, nausea: 2, turn_due: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，預計今日脫離呼吸器評估。"
+
+  - id: cabg
+    department: 心臟外科
+    diagnosis: [冠狀動脈繞道手術後, 主動脈瓣置換術後]
+    age: [50, 85]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.6, clear_liquid: 0.4}
+    surgery_site: cardiac
+    vent_mode: {PSV: 0.5, CPAP: 0.3, VC-AC: 0.2}
+    fio2: [0.3, 0.5]
+    peep: [5, 8]
+    secretion: {small: 0.5, moderate: 0.4, copious: 0.1}
+    vitals: {hr: [92, 12], spo2: [97, 1.5], rr: [18, 3], sbp: [118, 14], temp: [36.6, 0.5]}
+    events: {pain_flare: 3, analgesic_wearoff: 3, chills: 2, hypothermia: 2, tachycardia: 2, chest_tightness: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，胸骨正中切口，{airway_text}。"
+
+  - id: aortic_dissection
+    department: 心臟外科
+    diagnosis: [A 型主動脈剝離修補術後]
+    age: [40, 80]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.7, tube_feeding: 0.3}
+    surgery_site: cardiac
+    vent_mode: {VC-AC: 0.5, PSV: 0.5}
+    fio2: [0.35, 0.55]
+    peep: [5, 8]
+    secretion: {small: 0.4, moderate: 0.5, copious: 0.1}
+    vitals: {hr: [90, 10], spo2: [96, 1.5], rr: [18, 3], sbp: [116, 12], temp: [37.2, 0.5]}
+    events: {pain_flare: 3, analgesic_wearoff: 3, tachycardia: 2, agitation: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，嚴格控制血壓中。"
+
+  - id: lobectomy
+    department: 胸腔外科
+    diagnosis: [肺葉切除術後, 膿胸肋膜剝除術後]
+    age: [45, 82]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.4, clear_liquid: 0.4, soft: 0.2}
+    surgery_site: chest
+    vent_mode: {PSV: 0.6, CPAP: 0.2, VC-AC: 0.2}
+    fio2: [0.3, 0.5]
+    peep: [5, 6]
+    secretion: {small: 0.3, moderate: 0.5, copious: 0.2}
+    vitals: {hr: [98, 12], spo2: [95, 2], rr: [22, 4], sbp: [124, 15], temp: [37.4, 0.5]}
+    events: {pain_flare: 4, analgesic_wearoff: 3, secretion_buildup: 3, desat: 2}
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，胸管留置中，{airway_text}。"
+
+  - id: esophagectomy
+    department: 胸腔外科
+    diagnosis: [食道切除重建術後]
+    age: [45, 78]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.6, tube_feeding: 0.4}
+    surgery_site: chest
+    vent_mode: {PSV: 0.6, VC-AC: 0.4}
+    fio2: [0.3, 0.5]
+    peep: [5, 8]
+    secretion: {small: 0.3, moderate: 0.5, copious: 0.2}
+    vitals: {hr: [100, 12], spo2: [96, 1.5], rr: [20, 3], sbp: [122, 14], temp: [37.6, 0.5]}
+    events: {pain_flare: 3, analgesic_wearoff: 3, secretion_buildup: 2, nausea: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，空腸造口灌食中。"
+
+  - id: ich_craniotomy
+    department: 神經外科
+    diagnosis: [自發性腦出血開顱術後, 腦瘤切除術後]
+    age: [40, 85]
+    airway: {ett: 0.75, trach: 0.25}
+    diet: {NPO: 0.3, tube_feeding: 0.7}
+    surgery_site: neuro
+    vent_mode: {PSV: 0.6, VC-AC: 0.4}
+    fio2: [0.25, 0.4]
+    peep: [5, 6]
+    secretion: {small: 0.3, moderate: 0.5, copious: 0.2}
+    vitals: {hr: [84, 10], spo2: [97, 1.5], rr: [18, 3], sbp: [138, 14], temp: [37.3, 0.5]}
+    events: {headache: 4, nausea: 2, secretion_buildup: 2, fever: 1, agitation: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，GCS E4VTM6，{airway_text}。"
+
+  - id: tbi_trauma
+    department: 神經外科
+    diagnosis: [多處創傷合併硬腦膜下出血術後]
+    age: [20, 75]
+    airway: {ett: 0.7, trach: 0.3}
+    diet: {NPO: 0.3, tube_feeding: 0.7}
+    surgery_site: neuro
+    vent_mode: {PSV: 0.6, VC-AC: 0.4}
+    fio2: [0.3, 0.45]
+    peep: [5, 8]
+    secretion: {small: 0.3, moderate: 0.4, copious: 0.3}
+    vitals: {hr: [92, 12], spo2: [96, 1.5], rr: [20, 3], sbp: [130, 14], temp: [37.6, 0.5]}
+    events: {headache: 3, pain_flare: 3, agitation: 2, secretion_buildup: 2, turn_due: 1}
+    narrative: "{age} 歲{sex}性，車禍{diagnosis}第 {post_op_day} 天，{airway_text}。"
+
+  - id: hip_fracture
+    department: 骨科
+    diagnosis: [髖部骨折術後合併肺炎, 多處骨折術後脂肪栓塞]
+    age: [65, 95]
+    airway: {ett: 1.0}
+    diet: {NPO: 0.2, tube_feeding: 0.4, soft: 0.4}
+    surgery_site: ortho
+    vent_mode: {VC-AC: 0.4, PSV: 0.6}
+    fio2: [0.3, 0.5]
+    peep: [5, 8]
+    secretion: {small: 0.3, moderate: 0.5, copious: 0.2}
+    vitals: {hr: [96, 12], spo2: [95, 2], rr: [22, 4], sbp: [128, 16], temp: [37.6, 0.5]}
+    events: {pain_flare: 3, turn_due: 3, secretion_buildup: 2, constipation: 2, void_due: 1}
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，臥床中，{airway_text}。"
+
+  - id: burn_flap
+    department: 整形外科
+    diagnosis: [大面積燒燙傷植皮術後, 頸部感染清創皮瓣重建術後]
+    age: [25, 75]
+    airway: {ett: 0.6, trach: 0.4}
+    diet: {tube_feeding: 0.7, NPO: 0.3}
+    surgery_site: skin_flap
+    vent_mode: {VC-AC: 0.4, PSV: 0.6}
+    fio2: [0.3, 0.5]
+    peep: [5, 8]
+    secretion: {small: 0.3, moderate: 0.5, copious: 0.2}
+    vitals: {hr: [108, 12], spo2: [96, 1.5], rr: [22, 4], sbp: [124, 14], temp: [38.0, 0.6]}
+    events: {pain_flare: 4, itch: 3, fever: 2, chills: 2, analgesic_wearoff: 2}
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，傷口換藥中，{airway_text}。"

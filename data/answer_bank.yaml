@@ -1,0 +1,182 @@
+# ICU 人工氣道病人答案庫（階層式）v1.0
+# 來源：論文附件 3（77 個常見病人回答）重整＋擴充
+# 欄位：
+#   id        唯一代碼
+#   text      病人點選後 TTS 唸出的句子（第一人稱、口語）
+#   label     按鈕上的短標籤
+#   orig      是否為論文原本 77 個答案之一（true＝原有）
+#   urgent    選到時觸發緊急警示
+#   follow_up 選完後自動帶出的下一層（多輪逐步收斂）
+#   requires  只有在此條件成立時才顯示（例如有氣切才顯示氣切口）
+
+categories:
+  - {id: YN,     name: 是非回答}
+  - {id: FOOD,   name: 飲食}
+  - {id: BODY,   name: 身體部位}
+  - {id: SENSE,  name: 身體感受}
+  - {id: LEVEL,  name: 程度}
+  - {id: NEED,   name: 需求}
+  - {id: PERSON, name: 找人}
+  - {id: SOCIAL, name: 情緒與交流}
+
+answers:
+  # ───────── 是非回答（原 15 個合併成 8 組語意＋補 3 個） ─────────
+  YN:
+    - {id: YN_YES,      label: 是／對,     text: 是，對。, orig: true}
+    - {id: YN_NO,       label: 不是／不對, text: 不是，不對。, orig: true}
+    - {id: YN_HAVE,     label: 有,         text: 有。, orig: true}
+    - {id: YN_NOTHAVE,  label: 沒有,       text: 沒有。, orig: true}
+    - {id: YN_WANT,     label: 要／想,     text: 我要。, orig: true}
+    - {id: YN_NOTWANT,  label: 不要／不想, text: 我不要。, orig: true}
+    - {id: YN_GOOD,     label: 好／會,     text: 好，會。, orig: true}
+    - {id: YN_NOTGOOD,  label: 不好／不會, text: 不好，不會。, orig: true}
+    - {id: YN_UNSURE,   label: 不確定,     text: 我不確定。, orig: false}
+    - {id: YN_WAIT,     label: 等一下,     text: 請等我一下。, orig: false}
+    - {id: YN_REPEAT,   label: 再說一次,   text: 我沒聽清楚，請再說一次。, orig: false}
+
+  # ───────── 飲食（原 19 個＋補 3 個；受飲食醫囑過濾） ─────────
+  FOOD:
+    - {id: FOOD_MILK,     label: 牛奶,     text: 我想喝牛奶。, orig: true, texture: liquid}
+    - {id: FOOD_CONGEE,   label: 稀飯,     text: 我想吃稀飯。, orig: true, texture: soft}
+    - {id: FOOD_MINCED,   label: 切碎餐,   text: 我想吃切碎餐。, orig: true, texture: soft}
+    - {id: FOOD_RICE,     label: 乾飯,     text: 我想吃乾飯。, orig: true, texture: regular}
+    - {id: FOOD_LIQUID,   label: 流質餐,   text: 我想吃流質的。, orig: true, texture: liquid}
+    - {id: FOOD_BEEF,     label: 牛肉,     text: 我想吃牛肉。, orig: true, texture: regular}
+    - {id: FOOD_PORK,     label: 豬肉,     text: 我想吃豬肉。, orig: true, texture: regular}
+    - {id: FOOD_CHICKEN,  label: 雞肉,     text: 我想吃雞肉。, orig: true, texture: regular}
+    - {id: FOOD_LAMB,     label: 羊肉,     text: 我想吃羊肉。, orig: true, texture: regular}
+    - {id: FOOD_FISH,     label: 魚,       text: 我想吃魚。, orig: false, texture: regular}
+    - {id: FOOD_BENTO,    label: 便當,     text: 我想吃便當。, orig: true, texture: regular}
+    - {id: FOOD_MANTOU,   label: 饅頭,     text: 我想吃饅頭。, orig: true, texture: regular}
+    - {id: FOOD_NOODLE,   label: 湯麵,     text: 我想吃湯麵。, orig: true, texture: soft}
+    - {id: FOOD_BREAD,    label: 麵包,     text: 我想吃麵包。, orig: true, texture: regular}
+    - {id: FOOD_SOUP,     label: 湯,       text: 我想喝湯。, orig: true, texture: liquid}
+    - {id: FOOD_DRINK,    label: 飲料,     text: 我想喝飲料。, orig: true, texture: liquid}
+    - {id: FOOD_JUICE,    label: 果汁,     text: 我想喝果汁。, orig: true, texture: liquid}
+    - {id: FOOD_FRUIT,    label: 水果,     text: 我想吃水果。, orig: true, texture: regular}
+    - {id: FOOD_VEG,      label: 青菜,     text: 我想吃青菜。, orig: true, texture: regular}
+    - {id: FOOD_PUDDING,  label: 布丁/果凍, text: 我想吃布丁或果凍。, orig: false, texture: soft}
+    - {id: FOOD_NOAPP,    label: 吃不下,   text: 我現在吃不下。, orig: false}
+    - {id: FOOD_ANY,      label: 都可以,   text: 都可以，你們決定。, orig: false}
+
+  # ───────── 身體部位（原 10 個＋補 11 個；選完帶出感受） ─────────
+  BODY:
+    - {id: BODY_HEAD,      label: 頭,       text: 我的頭。, orig: true,  follow_up: SENSE}
+    - {id: BODY_EYE,       label: 眼睛,     text: 我的眼睛。, orig: false, follow_up: SENSE}
+    - {id: BODY_MOUTH,     label: 嘴巴,     text: 我的嘴巴。, orig: false, follow_up: SENSE}
+    - {id: BODY_THROAT,    label: 喉嚨,     text: 我的喉嚨。, orig: false, follow_up: SENSE}
+    - {id: BODY_NECK,      label: 脖子,     text: 我的脖子。, orig: false, follow_up: SENSE}
+    - {id: BODY_SHOULDER,  label: 肩膀,     text: 我的肩膀。, orig: true,  follow_up: SENSE}
+    - {id: BODY_CHEST,     label: 胸部,     text: 我的胸口。, orig: true,  follow_up: SENSE}
+    - {id: BODY_HEART,     label: 心臟,     text: 我的心臟。, orig: true,  follow_up: SENSE}
+    - {id: BODY_BREATH,    label: 呼吸,     text: 我的呼吸。, orig: true,  follow_up: SENSE}
+    - {id: BODY_BACK,      label: 背部,     text: 我的背。, orig: true,  follow_up: SENSE}
+    - {id: BODY_WAIST,     label: 腰,       text: 我的腰。, orig: false, follow_up: SENSE}
+    - {id: BODY_ABD,       label: 肚子,     text: 我的肚子。, orig: true,  follow_up: SENSE}
+    - {id: BODY_BUTT,      label: 屁股,     text: 我的屁股。, orig: true,  follow_up: SENSE}
+    - {id: BODY_HAND_L,    label: 左手,     text: 我的左手。, orig: true,  follow_up: SENSE}
+    - {id: BODY_HAND_R,    label: 右手,     text: 我的右手。, orig: true,  follow_up: SENSE}
+    - {id: BODY_LEG_L,     label: 左腳,     text: 我的左腳。, orig: true,  follow_up: SENSE}
+    - {id: BODY_LEG_R,     label: 右腳,     text: 我的右腳。, orig: true,  follow_up: SENSE}
+    - {id: BODY_WOUND,     label: 傷口,     text: 我的傷口。, orig: false, follow_up: SENSE, requires: has_surgical_wound}
+    - {id: BODY_TRACH,     label: 氣切口,   text: 氣切的地方。, orig: false, follow_up: SENSE, requires: airway_trach}
+    - {id: BODY_LINE,      label: 打針/管路處, text: 打針或管子的地方。, orig: false, follow_up: SENSE}
+    - {id: BODY_FOLEY,     label: 尿管處,   text: 尿管的地方。, orig: false, follow_up: SENSE, requires: has_foley}
+
+  # ───────── 身體感受（原 14 個＋補 9 個；痛帶出 0–10 量表） ─────────
+  SENSE:
+    - {id: SENSE_PAIN,     label: 痛,       text: 覺得痛痛的。, orig: true, follow_up: PAIN_SCALE}
+    - {id: SENSE_ITCH,     label: 癢,       text: 覺得癢癢的。, orig: true, follow_up: LEVEL}
+    - {id: SENSE_SORE,     label: 痠,       text: 覺得痠痠的。, orig: true, follow_up: LEVEL}
+    - {id: SENSE_NUMB,     label: 麻,       text: 覺得麻麻的。, orig: true, follow_up: LEVEL}
+    - {id: SENSE_BLOAT,    label: 脹,       text: 覺得脹脹的。, orig: true, follow_up: LEVEL}
+    - {id: SENSE_DIZZY,    label: 暈,       text: 覺得暈暈的。, orig: true, follow_up: LEVEL}
+    - {id: SENSE_TIGHT,    label: 悶,       text: 覺得悶悶的。, orig: true, follow_up: LEVEL}
+    - {id: SENSE_NAUSEA,   label: 想吐,     text: 覺得想吐。, orig: true}
+    - {id: SENSE_HUNGRY,   label: 餓,       text: 覺得餓。, orig: true}
+    - {id: SENSE_THIRSTY,  label: 口渴,     text: 覺得口渴。, orig: true}
+    - {id: SENSE_DRYMOUTH, label: 口乾,     text: 嘴巴很乾。, orig: false}
+    - {id: SENSE_HOT,      label: 熱,       text: 覺得熱。, orig: true}
+    - {id: SENSE_COLD,     label: 冷,       text: 覺得冷。, orig: true}
+    - {id: SENSE_SOB,      label: 喘,       text: 覺得很喘。, orig: true, follow_up: LEVEL}
+    - {id: SENSE_AIRHUNGER,label: 吸不到氣, text: 我覺得吸不到氣！, orig: true, urgent: true}
+    - {id: SENSE_SPUTUM,   label: 有痰,     text: 我覺得有痰卡住。, orig: false}
+    - {id: SENSE_PALP,     label: 心跳很快, text: 我覺得心跳很快。, orig: false, urgent: true}
+    - {id: SENSE_CHESTPAIN,label: 胸痛,     text: 我胸口很痛！, orig: false, urgent: true}
+    - {id: SENSE_WEAK,     label: 沒力氣,   text: 我覺得沒力氣。, orig: false}
+    - {id: SENSE_TIRED,    label: 累,       text: 我覺得很累。, orig: false}
+    - {id: SENSE_NOSLEEP,  label: 睡不著,   text: 我睡不著。, orig: false}
+    - {id: SENSE_TUBE,     label: 管子不舒服, text: 嘴巴裡的管子讓我很不舒服。, orig: false, requires: airway_ett}
+    - {id: SENSE_OK,       label: 還好,     text: 我覺得還好。, orig: false}
+
+  # ───────── 程度（新增） ─────────
+  LEVEL:
+    - {id: LEVEL_MILD,     label: 一點點,   text: 一點點而已。, orig: false}
+    - {id: LEVEL_MOD,      label: 普通,     text: 中等，有點難受。, orig: false}
+    - {id: LEVEL_SEVERE,   label: 很嚴重,   text: 很嚴重，非常難受！, orig: false, urgent: true}
+    - {id: LEVEL_BETTER,   label: 比較好了, text: 比剛才好一點了。, orig: false}
+    - {id: LEVEL_WORSE,    label: 更嚴重了, text: 比剛才更嚴重了。, orig: false}
+  # PAIN_SCALE：0–10 數字量表元件（不列入答案庫，≥7 觸發緊急警示）
+
+  # ───────── 需求（原 21 個＋補 13 個） ─────────
+  NEED:
+    # 排泄
+    - {id: NEED_STOOL,     label: 想大便,   text: 我想大便。, orig: true, group: 排泄}
+    - {id: NEED_URINE,     label: 想尿尿,   text: 我想尿尿。, orig: true, group: 排泄}
+    - {id: NEED_DIAPER,    label: 換尿布,   text: 我想換尿布。, orig: true, group: 排泄}
+    # 飲食
+    - {id: NEED_WATER,     label: 想喝水,   text: 我想喝水。, orig: true, group: 飲食}
+    - {id: NEED_MOISTEN,   label: 濕潤嘴巴, text: 可以幫我沾濕嘴巴嗎？, orig: false, group: 飲食}
+    - {id: NEED_EAT,       label: 想吃東西, text: 我想吃東西。, orig: true, group: 飲食}
+    # 呼吸照護
+    - {id: NEED_SUCTION,   label: 抽痰,     text: 請幫我抽痰。, orig: true, group: 呼吸照護}
+    - {id: NEED_EXTUBATE,  label: 想拔管,   text: 我想把管子拔掉。, orig: true, group: 呼吸照護}
+    - {id: NEED_ORALCARE,  label: 口腔護理, text: 請幫我清潔嘴巴。, orig: false, group: 呼吸照護}
+    # 舒適
+    - {id: NEED_TURN,      label: 翻身,     text: 請幫我翻身。, orig: false, group: 舒適}
+    - {id: NEED_BEDUP,     label: 床頭搖高, text: 請把床頭搖高一點。, orig: false, group: 舒適}
+    - {id: NEED_BEDDOWN,   label: 床頭搖低, text: 請把床頭搖低一點。, orig: false, group: 舒適}
+    - {id: NEED_BLANKET,   label: 蓋被子,   text: 請幫我蓋被子。, orig: true, group: 舒適}
+    - {id: NEED_NOBLANKET, label: 拿掉被子, text: 請幫我把被子拿掉。, orig: false, group: 舒適}
+    - {id: NEED_FAN,       label: 吹電扇,   text: 我想吹電風扇。, orig: true, group: 舒適}
+    - {id: NEED_ANALGESIC, label: 止痛藥,   text: 我想打止痛藥。, orig: true, group: 舒適}
+    - {id: NEED_SCRATCH,   label: 抓癢,     text: 請幫我抓癢。, orig: true, group: 舒適}
+    - {id: NEED_UNRESTRAIN,label: 解開約束, text: 可以幫我把手鬆開嗎？, orig: true, group: 舒適, requires: restrained}
+    # 清潔
+    - {id: NEED_BATH,      label: 擦澡,     text: 我想擦澡。, orig: true, group: 清潔}
+    - {id: NEED_HAIR,      label: 洗頭,     text: 我想洗頭。, orig: true, group: 清潔}
+    # 活動與環境
+    - {id: NEED_OOB,       label: 下床,     text: 我想下床坐一下。, orig: true, group: 活動環境}
+    - {id: NEED_ITEM,      label: 拿東西,   text: 請幫我拿東西。, orig: true, group: 活動環境}
+    - {id: NEED_GLASSES,   label: 眼鏡/助聽器, text: 請幫我拿眼鏡或助聽器。, orig: false, group: 活動環境}
+    - {id: NEED_TV,        label: 看電視,   text: 我想看電視。, orig: true, group: 活動環境}
+    - {id: NEED_PHONE,     label: 看手機,   text: 我想看手機。, orig: false, group: 活動環境}
+    - {id: NEED_LIGHTOFF,  label: 關燈,     text: 請幫我關燈。, orig: false, group: 活動環境}
+    - {id: NEED_QUIET,     label: 安靜,     text: 太吵了，我想安靜一點。, orig: false, group: 活動環境}
+    - {id: NEED_SLEEP,     label: 想睡覺,   text: 我想睡覺。, orig: false, group: 活動環境}
+    # 資訊與心理
+    - {id: NEED_TIME,      label: 幾點了,   text: 現在幾點了？, orig: false, group: 資訊}
+    - {id: NEED_CONDITION, label: 我的病情, text: 我想知道我的病情。, orig: false, group: 資訊}
+    - {id: NEED_WHENTUBE,  label: 何時拔管, text: 管子什麼時候可以拿掉？, orig: false, group: 資訊}
+    - {id: NEED_HOME,      label: 想回家,   text: 我想回家。, orig: true, group: 資訊}
+    - {id: NEED_DISCHARGE, label: 想出院,   text: 我想出院。, orig: true, group: 資訊}
+    - {id: NEED_WRITE,     label: 我想寫字, text: 我想用寫的告訴你。, orig: false, group: 資訊}
+
+  # ───────── 找人（原「找家人」「找醫生或護理師」拆開＋補） ─────────
+  PERSON:
+    - {id: PERSON_FAMILY,  label: 家人,     text: 我想找我的家人。, orig: true}
+    - {id: PERSON_DOCTOR,  label: 醫生,     text: 我想找醫生。, orig: true}
+    - {id: PERSON_NURSE,   label: 護理師,   text: 我想找護理師。, orig: true}
+    - {id: PERSON_RT,      label: 呼吸治療師, text: 我想找呼吸治療師。, orig: false}
+    - {id: PERSON_FRIEND,  label: 朋友,     text: 我想找朋友。, orig: false}
+    - {id: PERSON_RELIGION,label: 宗教人員, text: 我想找宗教師或師父。, orig: false}
+
+  # ───────── 情緒與交流（新增） ─────────
+  SOCIAL:
+    - {id: SOCIAL_THANKS,  label: 謝謝,     text: 謝謝你。, orig: false}
+    - {id: SOCIAL_SORRY,   label: 不好意思, text: 不好意思，麻煩你了。, orig: false}
+    - {id: SOCIAL_SCARED,  label: 我很害怕, text: 我很害怕。, orig: false}
+    - {id: SOCIAL_ANXIOUS, label: 我很緊張, text: 我很緊張、心很亂。, orig: false}
+    - {id: SOCIAL_LONELY,  label: 我想有人陪, text: 我想要有人陪我。, orig: false}
+    - {id: SOCIAL_FINE,    label: 我很好,   text: 我很好，不用擔心。, orig: false}
+    - {id: SOCIAL_NOTUNDERSTAND, label: 聽不懂, text: 我聽不懂，可以說簡單一點嗎？, orig: false}

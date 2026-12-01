@@ -1,0 +1,312 @@
+# 臨床狀態 → 病人可能想表達的內容：規則表 v1.0（已經 RT 審核）
+#
+# 用途：
+#   1. 模擬器用這些規則替每個「病例 × 時間點 × 問句」產生多標籤、分級的標準答案
+#   2. App 的「AI 建議理由」從觸發的規則 reason 產生
+#   模型學的是「問句＋臨床狀態 → 答案相關度」，規則只用來產生訓練資料，App 推論時由模型決定排序
+#
+# 權重：3＝非常可能想說　2＝可能　1＝稍微可能
+# suppress：此狀態下不合理的答案（排序降到最後並標示原因，不完全隱藏）
+# require：只有條件成立才顯示（見 answer_bank 的 requires）
+
+# ═════════ 一、病人狀態欄位（模擬器會產生） ═════════
+state_schema:
+  基本資料:
+    age:              {type: int, range: [20, 95]}
+    sex:              {type: enum, values: [M, F]}
+    department:       {type: enum, values: [胸腔內科, 心臟內科, 腸胃內科, 腎臟科, 神經內科, 感染科, 一般外科, 心臟外科, 胸腔外科, 神經外科, 整形外科, 骨科]}
+    diagnosis:        {type: str, note: 主診斷，例如 肺炎合併呼吸衰竭}
+    airway:           {type: enum, values: [ett, trach], note: ett＝經口氣管內管, trach＝氣切管}
+    days_intubated:   {type: int}
+    diet_order:       {type: enum, values: [NPO, tube_feeding, clear_liquid, full_liquid, soft, regular]}
+    surgery_site:     {type: enum, values: [none, abdomen, chest, cardiac, neuro, ortho, skin_flap]}
+    post_op_day:      {type: int, note: 無手術則為 null}
+    has_foley:        {type: bool}
+    restrained:       {type: bool}
+  生命徵象（目前值＋10 分鐘變化量 d_xxx）:
+    hr:   {unit: bpm}
+    spo2: {unit: "%"}
+    rr:   {unit: /min}
+    sbp:  {unit: mmHg}
+    map:  {unit: mmHg}
+    temp: {unit: °C}
+  呼吸器:
+    vent_mode: {type: enum, values: [VC-AC, PC-AC, PSV, CPAP, T-piece, trach_collar]}
+    fio2:      {type: float, range: [0.21, 1.0]}
+    peep:      {unit: cmH2O}
+    ppeak:     {unit: cmH2O, note: 另提供 d_ppeak（10 分鐘變化）}
+    vt:        {unit: mL}
+    vent_alarm: {type: enum, values: [none, high_pressure, low_vt, high_rr, apnea, disconnect]}
+  護理事件與量表:
+    min_since_suction:   {unit: 分鐘}
+    secretion:           {type: enum, values: [none, small, moderate, copious]}
+    min_since_turn:      {unit: 分鐘}
+    min_since_analgesic: {unit: 分鐘}
+    cpot:                {range: [0, 8], note: 重症疼痛觀察工具（護理師評估）；>2 代表可能疼痛}
+    rass:                {range: [-1, 1], note: 收案條件限清醒病人，模擬範圍 -1～+1}
+    cam_icu:             {type: enum, values: [negative], note: 收案條件限 CAM-ICU 陰性（無譫妄）；App 若設為陽性會提示不在適用範圍}
+    hours_since_void:    {unit: 小時, note: 無尿管時才有意義}
+    days_since_bm:       {unit: 天}
+    hour_of_day:         {range: [0, 23]}
+    days_in_icu:         {type: int}
+    family_visited_today: {type: bool}
+  護理觀察紀錄:
+    st_change:      {type: bool, note: 心電圖 ST 段變化}
+    abd_distension: {type: bool, note: 腹脹／腹圍增加}
+    vomiting:       {type: bool, note: 近 1 小時有嘔吐或乾嘔}
+    scratching:     {type: bool, note: 觀察到抓癢動作或皮膚搔抓痕}
+
+# ═════════ 二、規則 ═════════
+rules:
+
+  # ── A. 呼吸與氣道（RT 專業核心） ──
+  - id: R01_desat
+    name: 血氧下降
+    when: "spo2 < 90 or d_spo2 <= -4"
+    boost: {SENSE_SOB: 3, SENSE_AIRHUNGER: 3, BODY_BREATH: 3, NEED_SUCTION: 2, SENSE_SPUTUM: 2, NEED_BEDUP: 1}
+    reason: "SpO2 {spo2}%（10 分鐘內變化 {d_spo2}）"
+
+  - id: R02_tachypnea
+    name: 呼吸急促
+    when: "rr >= 28 or vent_alarm == 'high_rr'"
+    boost: {SENSE_SOB: 3, SENSE_AIRHUNGER: 2, BODY_BREATH: 2, SOCIAL_ANXIOUS: 1, NEED_BEDUP: 1, NEED_SUCTION: 1}
+    reason: "呼吸速率 {rr} 次/分"
+
+  - id: R03_high_pressure
+    name: 氣道壓力上升／高壓警報
+    when: "vent_alarm == 'high_pressure' or d_ppeak >= 5"
+    boost: {NEED_SUCTION: 3, SENSE_SPUTUM: 3, SENSE_AIRHUNGER: 2, SENSE_TUBE: 1}
+    reason: "Ppeak 上升 {d_ppeak} cmH2O，可能有痰液阻塞"
+
+  - id: R04_secretion
+    name: 痰多且久未抽痰
+    when: "secretion in ['moderate','copious'] and min_since_suction >= 120"
+    boost: {NEED_SUCTION: 3, SENSE_SPUTUM: 3, BODY_THROAT: 1}
+    reason: "痰量{secretion}，距上次抽痰 {min_since_suction} 分鐘"
+
+  - id: R05_low_vt
+    name: 潮氣量不足／人機不協調
+    when: "vent_alarm == 'low_vt' or vt < 300"
+    boost: {SENSE_AIRHUNGER: 3, SENSE_SOB: 2, PERSON_RT: 2}
+    reason: "潮氣量 {vt} mL 偏低"
+
+  - id: R06_high_fio2
+    name: 高氧氣需求
+    when: "fio2 >= 0.6"
+    boost: {SENSE_SOB: 2, SOCIAL_SCARED: 1, NEED_CONDITION: 1}
+    reason: "FiO2 {fio2}"
+
+  - id: R07_ett_discomfort
+    name: 經口氣管內管不適
+    when: "airway == 'ett'"
+    boost: {SENSE_TUBE: 2, BODY_MOUTH: 2, BODY_THROAT: 2, SENSE_DRYMOUTH: 2, NEED_ORALCARE: 2, NEED_MOISTEN: 2, NEED_WHENTUBE: 1}
+    reason: "經口插管第 {days_intubated} 天，口腔與喉嚨不適常見"
+    note: 依 RT 審核意見，所有 ETT 病人常駐此規則
+
+  - id: R08_weaning
+    name: 脫離呼吸器訓練中
+    when: "vent_mode in ['PSV','CPAP','T-piece','trach_collar']"
+    boost: {NEED_WHENTUBE: 2, SENSE_TIRED: 2, SENSE_SOB: 1, PERSON_RT: 1}
+    reason: "目前 {vent_mode} 脫離訓練中"
+
+  - id: R09_trach
+    name: 氣切病人
+    when: "airway == 'trach'"
+    boost: {BODY_TRACH: 2, NEED_SUCTION: 1, NEED_WRITE: 1}
+    reason: "已氣切，可能需要氣切口照護"
+
+  # ── B. 循環與全身 ──
+  - id: R10_tachycardia
+    name: 心跳過快
+    when: "hr >= 120"
+    boost: {SENSE_PALP: 3, SOCIAL_ANXIOUS: 2, SOCIAL_SCARED: 1, BODY_HEART: 2}
+    reason: "心跳 {hr} bpm"
+
+  - id: R11_hypotension
+    name: 低血壓
+    when: "map < 65 or sbp < 90"
+    boost: {SENSE_DIZZY: 3, SENSE_WEAK: 2, SENSE_COLD: 1}
+    reason: "MAP {map} mmHg"
+
+  - id: R12_fever
+    name: 發燒
+    when: "temp >= 38.3"
+    boost: {SENSE_HOT: 3, NEED_NOBLANKET: 2, NEED_FAN: 2, SENSE_THIRSTY: 2, SENSE_TIRED: 1}
+    reason: "體溫 {temp}°C"
+
+  - id: R13_hypothermia_chills
+    name: 體溫偏低／發冷
+    when: "temp <= 36.0 or (temp >= 38.3 and d_temp >= 0.8)"
+    boost: {SENSE_COLD: 3, NEED_BLANKET: 3}
+    reason: "體溫 {temp}°C（可能畏寒）"
+
+  - id: R14_chest_cardiac
+    name: 心臟疾患胸痛風險
+    when: "department in ['心臟內科','心臟外科'] and (hr >= 110 or d_spo2 <= -3)"
+    boost: {SENSE_CHESTPAIN: 2, BODY_CHEST: 2, SENSE_TIGHT: 2}
+    reason: "心臟科病人合併生命徵象變化"
+
+  - id: R15_st_change
+    name: 心電圖 ST 段變化
+    when: "st_change"
+    boost: {SENSE_CHESTPAIN: 3, SENSE_TIGHT: 3, BODY_CHEST: 2, BODY_HEART: 2}
+    reason: "心電圖出現 ST 段變化"
+
+  # ── C. 疼痛與手術 ──
+  - id: R20_pain_high
+    name: 疼痛分數高
+    when: "cpot >= 3"
+    boost: {SENSE_PAIN: 3, NEED_ANALGESIC: 3}
+    reason: "CPOT {cpot}/8"
+
+  - id: R21_analgesic_due
+    name: 止痛藥效可能已過
+    when: "min_since_analgesic >= 240 and post_op_day is not None and post_op_day <= 3"
+    boost: {NEED_ANALGESIC: 3, SENSE_PAIN: 2, BODY_WOUND: 2}
+    reason: "術後第 {post_op_day} 天，距上次止痛 {min_since_analgesic} 分鐘"
+
+  - id: R22_abd_surgery
+    name: 腹部手術後
+    when: "surgery_site == 'abdomen'"
+    boost: {BODY_ABD: 3, BODY_WOUND: 3, SENSE_BLOAT: 2, SENSE_PAIN: 2, SENSE_NAUSEA: 1}
+    reason: "腹部術後第 {post_op_day} 天"
+
+  - id: R23_chest_cardiac_surgery
+    name: 開胸／心臟手術後
+    when: "surgery_site in ['chest','cardiac']"
+    boost: {BODY_CHEST: 3, BODY_WOUND: 3, SENSE_PAIN: 2, SENSE_SOB: 1}
+    reason: "胸部術後，傷口疼痛影響呼吸"
+
+  - id: R24_neuro
+    name: 神經外科術後
+    when: "surgery_site == 'neuro'"
+    boost: {BODY_HEAD: 3, SENSE_PAIN: 2, SENSE_DIZZY: 2, SENSE_NAUSEA: 2, NEED_QUIET: 1, NEED_LIGHTOFF: 1}
+    reason: "神經外科術後"
+
+  - id: R25_ortho_flap
+    name: 骨科／皮瓣手術後
+    when: "surgery_site in ['ortho','skin_flap']"
+    boost: {BODY_WOUND: 3, BODY_LEG_L: 1, BODY_LEG_R: 1, SENSE_PAIN: 2, SENSE_NUMB: 1}
+    reason: "{surgery_site} 術後，注意患肢感覺"
+
+  - id: R26_abd_distension
+    name: 腹脹
+    when: "abd_distension"
+    boost: {SENSE_BLOAT: 3, BODY_ABD: 3, SENSE_PAIN: 1, SENSE_NAUSEA: 1}
+    reason: "護理觀察到腹脹"
+
+  - id: R27_vomiting
+    name: 噁心嘔吐
+    when: "vomiting"
+    boost: {SENSE_NAUSEA: 3, BODY_ABD: 1, SENSE_DIZZY: 1}
+    suppress: {all_category: FOOD, ids: [NEED_EAT], note: "剛有嘔吐"}
+    reason: "近 1 小時有嘔吐"
+
+  # ── D. 姿勢與皮膚 ──
+  - id: R30_turn_due
+    name: 久未翻身
+    when: "min_since_turn >= 120"
+    boost: {NEED_TURN: 3, BODY_BACK: 2, BODY_BUTT: 2, SENSE_SORE: 2}
+    reason: "距上次翻身 {min_since_turn} 分鐘"
+
+  - id: R31_restrained
+    name: 身體約束中
+    when: "restrained"
+    boost: {NEED_UNRESTRAIN: 3, NEED_SCRATCH: 2, SENSE_ITCH: 1, SENSE_NUMB: 1}
+    reason: "目前有約束"
+
+  - id: R32_scratching
+    name: 搔癢
+    when: "scratching"
+    boost: {SENSE_ITCH: 3, NEED_SCRATCH: 3, NEED_BATH: 1}
+    reason: "觀察到抓癢動作"
+
+  # ── E. 飲食與排泄（含硬性限制） ──
+  - id: R40_npo
+    name: 禁食
+    when: "diet_order == 'NPO'"
+    boost: {SENSE_THIRSTY: 3, SENSE_DRYMOUTH: 3, NEED_MOISTEN: 3, SENSE_HUNGRY: 2}
+    suppress: {all_category: FOOD, ids: [NEED_EAT, NEED_WATER], note: "禁食中"}
+    reason: "禁食中，口渴與口乾是最常見的抱怨"
+
+  - id: R41_tube_feeding
+    name: 管灌飲食
+    when: "diet_order == 'tube_feeding'"
+    boost: {SENSE_BLOAT: 1, SENSE_DRYMOUTH: 2, NEED_MOISTEN: 2}
+    suppress: {all_category: FOOD, note: "管灌飲食，不經口進食"}
+    reason: "管灌飲食"
+
+  - id: R42_liquid_diet
+    name: 流質飲食
+    when: "diet_order in ['clear_liquid','full_liquid']"
+    suppress: {food_texture_not: [liquid], note: "目前只能吃流質"}
+    reason: "流質飲食"
+
+  - id: R43_soft_diet
+    name: 軟質飲食
+    when: "diet_order == 'soft'"
+    suppress: {food_texture_not: [liquid, soft], note: "目前為軟質飲食"}
+    reason: "軟質飲食"
+
+  - id: R44_mealtime
+    name: 用餐時段
+    when: "hour_of_day in [7,8,11,12,17,18] and diet_order not in ['NPO','tube_feeding']"
+    boost: {SENSE_HUNGRY: 2, NEED_EAT: 2}
+    reason: "{hour_of_day} 點，用餐時段"
+
+  - id: R45_void
+    name: 無尿管且久未解尿
+    when: "not has_foley and hours_since_void >= 4"
+    boost: {NEED_URINE: 3, NEED_DIAPER: 2, BODY_ABD: 1}
+    reason: "距上次解尿 {hours_since_void} 小時"
+
+  - id: R46_foley
+    name: 有尿管
+    when: "has_foley"
+    suppress: {ids: [NEED_URINE], note: "已放置尿管"}
+    reason: "已放置尿管"
+
+  - id: R47_constipation
+    name: 多日未解便
+    when: "days_since_bm >= 3"
+    boost: {SENSE_BLOAT: 3, BODY_ABD: 2, NEED_STOOL: 2}
+    reason: "{days_since_bm} 天未解便"
+
+  # ── F. 意識、睡眠、心理 ──
+  - id: R50_agitated
+    name: 躁動
+    when: "rass >= 1"
+    boost: {SOCIAL_SCARED: 3, SOCIAL_ANXIOUS: 3, NEED_EXTUBATE: 2, NEED_UNRESTRAIN: 2, PERSON_FAMILY: 2, NEED_HOME: 1}
+    reason: "RASS +{rass}，焦躁不安"
+
+  - id: R51_night
+    name: 夜間
+    when: "hour_of_day >= 22 or hour_of_day <= 5"
+    boost: {SENSE_NOSLEEP: 2, NEED_LIGHTOFF: 2, NEED_QUIET: 2, NEED_SLEEP: 2, NEED_TIME: 1}
+    reason: "夜間 {hour_of_day} 點"
+
+  - id: R52_long_stay
+    name: 久住加護病房
+    when: "days_in_icu >= 5"
+    boost: {NEED_HOME: 2, PERSON_FAMILY: 2, NEED_CONDITION: 2, NEED_WHENTUBE: 2, SOCIAL_LONELY: 1}
+    reason: "已住加護病房 {days_in_icu} 天"
+
+  - id: R53_no_family
+    name: 今日家屬未探視
+    when: "not family_visited_today and hour_of_day >= 14"
+    boost: {PERSON_FAMILY: 2, SOCIAL_LONELY: 2}
+    reason: "今天家屬還沒來探視"
+
+  - id: R54_elderly
+    name: 高齡
+    when: "age >= 75"
+    boost: {NEED_GLASSES: 2, SOCIAL_NOTUNDERSTAND: 1, YN_REPEAT: 1}
+    reason: "{age} 歲，可能需要眼鏡或助聽器"
+
+# ═════════ 三、審核決議（2026-12-02，RT Tsung-Tse Ho） ═════════
+decisions:
+  - 禁食時醫護問「想吃什麼」：飲食選項降到最後並標示「禁食中」（問了不代表當下會給吃）
+  - R07：所有經口插管病人常駐，權重維持 2
+  - 護理評估的疼痛改用 CPOT（0–8，>2 代表疼痛）；病人在 App 上自己按的疼痛分數仍是 0–10 自評量表（≥7 觸發緊急警示）
+  - 譫妄：模擬病例全部設定為 CAM-ICU 陰性、RASS -1～+1（對應論文收案條件：意識清醒）；App 內若設為陽性，顯示「不在適用範圍」提示
+  - 其他常見情境：暫無補充，v0.1 定案
