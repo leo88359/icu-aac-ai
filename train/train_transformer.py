@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 import time
 from collections import defaultdict
@@ -197,7 +196,19 @@ def export_onnx(name, spec):
     print("PyTorch 前5:", [ANSWER_IDS[i] for i in top_ref])
     print("ONNX int8 前5:", [ANSWER_IDS[i] for i in top_got])
     # App 需要的其他檔案
-    shutil.copy(MODELS / f"{name}_tokenizer" / "vocab.txt", app / "vocab.txt")
+    # 詞表（依 id 排序寫成 vocab.txt，App 端的 WordPiece 斷詞器使用）
+    vocab = tok.get_vocab()
+    (app / "vocab.txt").write_text("\n".join(sorted(vocab, key=vocab.get)) + "\n", encoding="utf-8")
+    # 驗證：批次＋不同長度（含 padding）時，ONNX 與 PyTorch 仍一致
+    texts = ["你哪裡不舒服", "【病人主動】身體不舒服", "阿伯，你明天早餐想吃什麼呢［上一輪：肚子］"]
+    b = tok(texts, padding=True, return_tensors="pt")
+    fb = torch.randn(len(texts), len(spec["feature_names"])) * 0.5
+    with torch.no_grad():
+        ref_b = model(b["input_ids"], b["attention_mask"], fb).numpy()
+    got_b = sess.run(None, {"input_ids": b["input_ids"].numpy(), "attention_mask": b["attention_mask"].numpy(),
+                            "features": fb.numpy()})[0]
+    same = [list(np.argsort(-ref_b[i])[:5]) == list(np.argsort(-got_b[i])[:5]) for i in range(len(texts))]
+    print("批次＋padding 前5名一致：", same, "｜最大分數誤差", float(np.abs(ref_b - got_b).max()))
     (app / "feature_spec.json").write_text(json.dumps({**spec, "run": name, "feature_set": fs,
                                                        "max_len": MAX_LEN}, ensure_ascii=False), encoding="utf-8")
     size = (app / "model_int8.onnx").stat().st_size / 1e6
