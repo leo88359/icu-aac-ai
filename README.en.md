@@ -1,0 +1,168 @@
+# icu-aac-ai — AI Communication Board for Intubated ICU Patients
+
+[繁體中文](README.md) ｜ **English** ｜ [日本語](README.ja.md)
+
+An AI-powered communication board for **ICU patients who are awake but cannot speak** because of an endotracheal tube or tracheostomy.
+The AI considers both **what the caregiver asked** and **the patient's current clinical state**, ranks the answers the patient is most likely to want to give, and speaks the chosen answer aloud with one tap.
+
+This is a **reproduction and upgrade of my 2022 master's thesis**. The core idea is kept, the model is replaced with one better suited to 2026, the training data is regenerated and relabeled, and the clinical use scenarios are re-examined.
+
+**▶ Live demo: <https://leo88359.github.io/icu-aac-ai/>** (Chrome recommended; the AI runs offline in the browser, and no data is uploaded. The UI is in Traditional Chinese.)
+
+| Caregiver question | Patient-initiated | Urgent alert |
+|---|---|---|
+| ![Caregiver mode](assets/01-caregiver.jpg) | ![Patient-initiated mode](assets/04-patient-mode.jpg) | ![Urgent alert](assets/05-urgent-alert.jpg) |
+
+> ⚠️ Research prototype. All cases and clinical data are simulated, and no real patient data is included. This is not a medical device.
+
+---
+
+## 1. Problem
+
+Patients with an artificial airway are often fully conscious but **cannot vocalize**, because air no longer passes through the vocal cords. They rely on lip reading, gestures, and writing. But the tube blurs mouth shapes, and days in bed weaken their hands, so staff spend a lot of time guessing. Unmet needs lead to anxiety and agitation, and sometimes to more restraint or sedation.
+
+Existing high-tech AAC boards make the patient search through large sets of word cards, which is hard for someone who was just intubated and feels unwell.
+
+**Core idea:** when the caregiver asks a question, the AI understands it, combines it with the patient's clinical state, and puts the most likely answers first.
+
+## 2. The 2022 thesis (original version)
+
+| | |
+|---|---|
+| Title | *Improving the communication efficiency of artificial airway patients by natural language processing technology* (M.S., Dept. of Biomedical Engineering, National Yang Ming Chiao Tung University, 2022) |
+| Method | Google Chinese BERT plus a "clinical department" embedding layer; 77 fixed answers; 20,430 hand-labeled examples; Android tablet with Google speech recognition and speech synthesis |
+| System evaluation | 30 raters, 16 external questions: MAP 0.67 (0.60 without department), MRR 0.86 (0.78) |
+| Clinical trial | Randomized crossover trial in an ICU (4 patients and 7 staff completed): 15.95 s per exchange vs 30.48 s with traditional methods; completion rate 100% vs 95%; significantly lower HADS depression and anxiety scores; median SUS 92.5 (patients) and 85 (staff) |
+
+## 3. What was re-examined in 2026
+
+Reviewing the original design from a respiratory therapist's ICU perspective surfaced five scenario problems:
+
+| Problem in the original | 2026 approach |
+|---|---|
+| Only caregivers could start a conversation, yet sudden breathlessness, pain, or a need for suctioning is often the most urgent case | **Patient-initiated mode**: the patient picks a category, and the AI predicts what they want to say from their clinical state |
+| Each question was handled independently, with no memory of the previous turn | **Multi-turn narrowing**: where is it uncomfortable → wound → what does it feel like → pain score 0–10 |
+| 77 closed answers with no fallback | **Hierarchical answer bank of 129 items**, adding severity levels, context-dependent sites (tracheostomy, urinary catheter), and emotional or social expressions |
+| "Department" was a weak feature (in the thesis it slightly hurt food questions) | **Multimodal clinical data**: demographics, vital signs with 10-minute trends, ventilator settings and alarms, nursing events, CPOT pain scale, diet orders |
+| Choosing "I can't breathe" only spoke the phrase | **Urgent symptoms pinned to the top, plus a full-screen alert**. A fasting (NPO) patient asked about food still sees food options, but labeled "NPO" |
+
+Every suggestion also shows an **AI rationale** (e.g., "SpO₂ 89%, −7 in 10 min"), so staff can see why it was ranked there.
+
+## 4. Architecture
+
+```mermaid
+flowchart LR
+  subgraph Data["Data (all simulated)"]
+    T[21 medical/surgical case templates] --> S[Case simulator<br/>200 cases]
+    R[39 clinical rules<br/>reviewed by an RT] --> L[Multi-label graded labels]
+    Q[Caregiver question bank<br/>Taiwanese Mandarin + ASR typos] --> L
+    S --> L
+  end
+  L --> D[(~14,000 examples<br/>split by case 70/15/15)]
+  D --> M[Training: bge-small-zh-v1.5<br/>+ clinical feature fusion<br/>ListNet ranking loss]
+  M --> O[ONNX int8 24 MB]
+  subgraph App["PWA (offline in-browser inference)"]
+    O --> I[ONNX Runtime Web]
+    V[Simulated monitor] --> I
+    A[Speech recognition] --> I
+    I --> G[Rule layer: remove N/A<br/>pin urgent, label NPO]
+    G --> U[Patient taps → speech synthesis]
+  end
+```
+
+### Data
+- **Case simulator**: 21 templates (pneumonia, COPD, ARDS, heart failure, MI with shock, sepsis, GI bleeding, pancreatitis, abdominal surgery, cardiac surgery, aortic dissection, lobectomy and esophagectomy, craniotomy, trauma, hip fracture, burns with grafting…). Each template defines physiological baselines and typical events; 200 cases × 8 time points are generated.
+- **Clinical rules** ([`data/clinical_rules.yaml`](data/clinical_rules.yaml)): 39 rules mapping clinical state to what the patient probably wants to say. For example, a high-pressure ventilator alarm plus a long time since the last suction → "please suction me" and "I feel phlegm stuck". Each rule was reviewed from a respiratory therapist's perspective; review decisions are recorded in the file.
+- **Question bank** ([`data/question_bank.yaml`](data/question_bank.yaml)): 24 caregiver intents (including follow-ups) and 5 patient-initiated categories, with colloquial Taiwanese Mandarin, honorifics, and common speech-recognition errors.
+- **Labels**: changed from one correct answer per question to **multiple answers with graded relevance (0–3)**, reflecting that most questions have several reasonable answers.
+- **Split**: by case, so the same patient never appears in both training and test. The test set also uses only question phrasings unseen in training.
+
+### Model
+- Text encoder: [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5) (~24M parameters, small enough for a tablet browser)
+- Clinical features: 104 dimensions (normalized numerics, missing-value flags, one-hot categories, cyclic time encoding) → MLP
+- Fused head scores all 129 answers; loss = ListNet + binary cross-entropy
+- Exported to ONNX with int8 dynamic quantization (24 MB); in-browser inference with ONNX Runtime Web takes about 10–70 ms
+
+## 5. Results (ablation, test set)
+
+Relevant = graded label ≥ 2. Metrics are computed on the final ranking the app displays, after the rule layer.
+
+| Setting | Model | MAP | MRR | Top-3 | Patient-initiated MAP | Yes/No MAP |
+|---|---|---|---|---|---|---|
+| Text only | bge-small-zh | 0.680 | 0.828 | 0.871 | 0.716 | 0.832 |
+| Text + department (thesis design) | bge-small-zh | 0.715 | 0.832 | 0.879 | 0.783 | 0.844 |
+| Text + department (thesis model) | bert-base-chinese | 0.724 | 0.838 | 0.887 | 0.783 | 0.853 |
+| **Text + full clinical data (this project)** | **bge-small-zh** | **0.793** | **0.873** | **0.891** | **0.924** | **0.878** |
+
+![Ablation](results/ablation.png)
+
+- **Clinical data gives the largest gain**, extending the thesis finding that clinical information improves answer ranking.
+- The biggest jump is in **patient-initiated mode (0.72 → 0.92)**, where there is no question to rely on and only clinical data can guide the ranking.
+- A model about a quarter the size of the thesis model performs better and runs offline on a tablet.
+- Full numbers, including a CPU-only TF-IDF baseline: [`results/RESULTS.md`](results/RESULTS.md)
+
+## 6. App features
+
+- **Caregiver mode**: speak (🎤) or type a question; the AI ranks answers from the question plus clinical state. One-tap example questions are provided.
+- **Patient-initiated mode**: five categories: Suggestions, I feel unwell, I want…, Call someone, Feelings.
+- **Multi-turn follow-ups**: choosing a body site asks for the sensation, choosing a sensation asks for severity, and "pain" opens a 0–10 pain scale.
+- **Simulated bedside monitor** (always on top): random case, sliders for SpO₂, heart rate, temperature, CPOT and more, and 19 clinical events; answers re-rank live.
+- **Safety rule layer**:
+  - Urgent symptoms are pinned to the top with a full-screen alert (a pain score ≥ 7 also triggers it).
+  - Answers that do not apply to this patient are hidden.
+  - Food is labeled "NPO" for fasting patients.
+  - A warning appears when CAM-ICU is positive, since the system is intended only for alert patients.
+- **PWA**: installable on a tablet home screen and works offline after the first visit.
+
+| NPO patient asked "What would you like for breakfast?" | Simulated monitor panel |
+|---|---|
+| ![NPO labels](assets/02-npo-food.jpg) | ![Monitor](assets/03-monitor-panel.jpg) |
+
+## 7. Limitations
+
+- **The data is simulated.** The model essentially learns the clinical logic in the rule table, and the test set comes from the same logic. The scores show how well the model learned that logic; they are **not real-world clinical accuracy**.
+- The model alone places urgent symptoms in the top 3 only 58% of the time, so the app pins them with a deterministic rule instead of relying on the model.
+- The quantized model's ranking diverges from the original when padded batches are used, so the app always runs a single unpadded query.
+- Speech recognition depends on browser support (best in Chrome and Edge).
+- This is a prototype: not clinically validated, and not a medical device.
+
+## 8. Path to clinical use
+
+1. **Integrate with hospital systems**: pull vitals, ventilator data, orders, and nursing records via HL7 FHIR in place of the simulator. The feature format is defined in [`docs/model/feature_spec.json`](docs/model/feature_spec.json).
+2. **Collect real data** under IRB approval (caregiver question → patient's actual choice), then fine-tune the model and calibrate the rules.
+3. **Clinical validation**: repeat the randomized crossover trial with a larger sample, measuring communication time, completion rate, HADS, and SUS.
+4. **Regulation**: assess whether it qualifies as Software as a Medical Device (Taiwan TFDA, Japan PMDA).
+
+## 9. Reproduce
+
+```bash
+pip install -r requirements.txt
+python sim/build_dataset.py        # generate cases and training data (~3 s)
+python train/baseline_cpu.py       # CPU-only ablation baseline (~1 min)
+python train/report.py             # summarize results
+python tools/build_app_data.py     # build app data
+node tests/parity.test.mjs         # verify the app (JS) matches the training code (Python)
+```
+
+Transformer training runs in Google Colab (about 5 min on a T4): [`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb)
+
+Preview the app locally: `cd docs && python -m http.server 8000`, then open <http://localhost:8000>
+
+## 10. Repository layout
+
+```
+data/        answer bank, clinical rules, case templates, question bank (human-reviewable YAML)
+sim/         case simulator and dataset builder
+train/       features, metrics, CPU baseline, transformer training and ONNX export
+notebooks/   Google Colab training notebook
+results/     ablation results
+docs/        PWA (GitHub Pages): js/ core logic, model/ ONNX model, data/ app data
+tests/       JS ↔ Python parity tests and flow tests
+tools/       YAML → app JSON conversion (including rule conditions → JavaScript)
+```
+
+## Author
+
+**Tsung-Tse Ho**: a respiratory therapist turned medical-technology project manager. I worked as a respiratory therapist at a medical center, then led deployments of digital pathology and medical AI. M.S. in Biomedical Engineering, National Yang Ming Chiao Tung University.
+
+I was responsible for the clinical scenarios, rule review, and product design. Implementation and data generation were done with AI assistance (Claude).
