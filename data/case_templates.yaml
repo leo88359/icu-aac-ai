@@ -175,7 +175,7 @@ templates:
     secretion: {small: 0.4, moderate: 0.4, copious: 0.2}
     vitals: {hr: [104, 12], spo2: [96, 1.5], rr: [22, 4], sbp: [118, 16], temp: [38.0, 0.6]}
     events: {pain_flare: 4, analgesic_wearoff: 3, abd_distension: 3, fever: 2, nausea: 2}
-    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，{airway_text}，禁食中。"
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，{airway_text}。"
 
   - id: whipple
     department: 一般外科
@@ -250,7 +250,7 @@ templates:
     secretion: {small: 0.3, moderate: 0.5, copious: 0.2}
     vitals: {hr: [100, 12], spo2: [96, 1.5], rr: [20, 3], sbp: [122, 14], temp: [37.6, 0.5]}
     events: {pain_flare: 3, analgesic_wearoff: 3, secretion_buildup: 2, nausea: 1}
-    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，空腸造口灌食中。"
+    narrative: "{age} 歲{sex}性，{diagnosis}第 {post_op_day} 天，已放置空腸造口。"
 
   - id: ich_craniotomy
     department: 神經外科

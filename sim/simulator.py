@@ -73,6 +73,9 @@ def generate_cases(n: int = 200, seed: int = 42) -> list[dict]:
             fio2=c["fio2"], peep=c["peep"], post_op_day=post_op,
             foley_text="是" if c["has_foley"] else "否",
         )
+        diet_text = {"NPO": "禁食", "tube_feeding": "管灌飲食", "clear_liquid": "清流質飲食",
+                     "full_liquid": "全流質飲食", "soft": "軟質飲食", "regular": "一般飲食"}[c["diet_order"]]
+        c["narrative"] += f"目前{diet_text}。"
         cases.append(c)
     return cases
 
