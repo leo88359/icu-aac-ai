@@ -8,7 +8,7 @@
 - [x] 第 1 步：答案庫（129 個，階層式）＋臨床規則表（39 條，RT 審核）— `data/`
 - [x] 第 2 步：病例模擬器（21 類內外科範本 → 200 個病例）＋訓練資料產生 — `sim/`
 - [x] 第 3 步：訓練與消融評估程式＋Colab notebook — `train/`、`notebooks/`（CPU 基準結果見 `results/RESULTS.md`；Transformer 待 Colab 執行）
-- [ ] 第 4 步：PWA App
+- [x] 第 4 步：PWA App — `docs/`（GitHub Pages）；JS 與 Python 一致性測試 `node tests/parity.test.mjs`
 - [ ] 第 5 步：三語 README
 
 ## 產生資料

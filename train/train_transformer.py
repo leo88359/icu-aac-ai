@@ -175,7 +175,7 @@ def export_onnx(name, spec):
     tok = AutoTokenizer.from_pretrained(MODELS / f"{name}_tokenizer")
     ex = tok(["你哪裡不舒服"], return_tensors="pt")
     feat = torch.zeros(1, len(spec["feature_names"]))
-    app = ROOT / "app" / "model"
+    app = ROOT / "docs" / "model"
     app.mkdir(parents=True, exist_ok=True)
     fp32 = MODELS / f"{name}.onnx"
     kwargs = dict(input_names=["input_ids", "attention_mask", "features"], output_names=["scores"],
@@ -212,7 +212,7 @@ def export_onnx(name, spec):
     (app / "feature_spec.json").write_text(json.dumps({**spec, "run": name, "feature_set": fs,
                                                        "max_len": MAX_LEN}, ensure_ascii=False), encoding="utf-8")
     size = (app / "model_int8.onnx").stat().st_size / 1e6
-    print(f"已匯出 app/model/model_int8.onnx（{size:.1f} MB）")
+    print(f"已匯出 docs/model/model_int8.onnx（{size:.1f} MB）")
 
 
 def main():

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>智慧溝通板 icu-aac-ai</title>
+  <meta name="description" content="以 AI 提升插管／氣切病人溝通效率的智慧溝通板（研究原型，資料為模擬）">
+  <meta name="theme-color" content="#0f3d4c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- ═════════ 模擬病人監視器（常駐頂端） ═════════ -->
+  <header class="monitor" id="monitor">
+    <div class="monitor-row">
+      <div class="case-chip" id="caseChip">載入病例中…</div>
+      <div class="vitals" id="vitals"></div>
+      <div class="monitor-actions">
+        <button class="btn-ghost" id="btnNewCase" title="隨機換一個病例">🔀 換病例</button>
+        <button class="btn-ghost" id="btnExpand" aria-expanded="false">⚙︎ 調整 ▾</button>
+      </div>
+    </div>
+    <div class="monitor-panel" id="monitorPanel" hidden>
+      <p class="narrative" id="narrative"></p>
+      <div class="panel-grid">
+        <section>
+          <h3>生理參數</h3>
+          <div id="sliders" class="sliders"></div>
+        </section>
+        <section>
+          <h3>臨床事件 <small>點一下模擬發生</small></h3>
+          <div id="events" class="event-chips"></div>
+          <h3>護理狀態</h3>
+          <div id="toggles" class="toggles"></div>
+          <div class="panel-actions">
+            <button class="btn-ghost" id="btnReset">↺ 重設此病例</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner warn" id="camBanner" hidden>⚠ 此病人 CAM-ICU 陽性（譫妄），不在本系統適用範圍（限意識清醒病人），AI 建議僅供參考。</div>
+
+  <main class="layout">
+    <section class="board">
+      <nav class="mode-tabs" role="tablist">
+        <button role="tab" class="tab active" data-mode="caregiver" aria-selected="true">👩‍⚕️ 醫護提問</button>
+        <button role="tab" class="tab" data-mode="patient" aria-selected="false">🙋 病人主動</button>
+        <span class="model-status" id="modelStatus">AI 模型載入中…</span>
+      </nav>
+
+      <!-- 醫護提問模式 -->
+      <div class="mode-pane" id="paneCaregiver">
+        <div class="ask-bar">
+          <button class="mic" id="btnMic" aria-label="按下開始說話">🎤</button>
+          <form id="askForm" class="ask-form">
+            <input id="askInput" type="text" placeholder="說出或輸入問題，例如「你哪裡不舒服？」" autocomplete="off">
+            <button type="submit" class="btn-primary">送出</button>
+          </form>
+        </div>
+        <div class="examples" id="examples"></div>
+        <div class="context-chip" id="prevChip" hidden></div>
+      </div>
+
+      <!-- 病人主動模式 -->
+      <div class="mode-pane" id="panePatient" hidden>
+        <div class="patient-cats" id="patientCats"></div>
+      </div>
+
+      <div class="question-line" id="questionLine"></div>
+      <div class="answers" id="answers"></div>
+      <div class="more" id="moreWrap" hidden>
+        <button class="btn-ghost" id="btnMore">更多選項 ▾</button>
+        <div class="answers small" id="moreAnswers" hidden></div>
+      </div>
+
+      <div class="quickbar" aria-label="常用回答">
+        <button data-quick="YN_YES">✅ 是</button>
+        <button data-quick="YN_NO">❌ 不是</button>
+        <button data-quick="YN_UNSURE">🤔 不確定</button>
+        <button data-quick="YN_WAIT">✋ 等一下</button>
+        <button data-quick="YN_REPEAT">🔁 再說一次</button>
+        <button id="btnPain">😖 疼痛分數</button>
+      </div>
+    </section>
+
+    <aside class="log">
+      <h2>對話紀錄</h2>
+      <ol id="log"></ol>
+      <p class="disclaimer">研究展示用原型｜資料全部為模擬，非醫療器材｜AI 在瀏覽器內離線運算，資料不會上傳</p>
+    </aside>
+  </main>
+
+  <!-- 疼痛 0–10 分 -->
+  <dialog id="painDialog" class="pain-dialog">
+    <h2>現在有多痛？</h2>
+    <div class="pain-scale" id="painScale"></div>
+    <div class="pain-legend"><span>不痛</span><span>中等</span><span>非常痛</span></div>
+    <button class="btn-ghost" id="btnPainClose">取消</button>
+  </dialog>
+
+  <!-- 緊急警示 -->
+  <div class="alert-overlay" id="alertOverlay" hidden>
+    <div class="alert-box">
+      <div class="alert-icon">⚠</div>
+      <div class="alert-title">緊急</div>
+      <div class="alert-text" id="alertText"></div>
+      <button class="btn-alert" id="btnAck">醫護已確認</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
