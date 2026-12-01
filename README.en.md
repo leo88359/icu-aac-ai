@@ -51,7 +51,7 @@ Every suggestion also shows an **AI rationale** (e.g., "SpO₂ 89%, −7 in 10 m
 ## 4. Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Data["Data (all simulated)"]
     T[21 medical/surgical case templates] --> S[Case simulator<br/>200 cases]
     R[39 clinical rules<br/>reviewed by an RT] --> L[Multi-label graded labels]
