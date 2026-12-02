@@ -1,5 +1,5 @@
 // Service Worker：第一次開啟後快取 App 與 AI 模型，之後可離線使用
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL = [
   "./", "index.html", "css/app.css", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png",
   "js/main.js", "js/engine.js", "js/simulator.js", "js/model.js", "js/speech.js",
@@ -30,7 +30,10 @@ self.addEventListener("fetch", (e) => {
       return res;
     }
     try {
-      const res = await fetch(e.request);
+      // 一律向伺服器確認最新版（略過瀏覽器 HTTP 快取），更新推上去後重新整理就生效
+      const res = e.request.mode === "navigate"
+        ? await fetch(e.request.url, { cache: "no-cache" })
+        : await fetch(new Request(e.request, { cache: "no-cache" }));
       if (res.ok) cache.put(e.request, res.clone());
       return res;
     } catch {
