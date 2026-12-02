@@ -1,25 +1,25 @@
 {
  "text_only": {
   "all": {
-   "MAP": 0.6355,
-   "MRR": 0.7856,
-   "Top3": 0.8048,
-   "nDCG@5": 0.6695,
-   "UrgentRecall@3": 0.1649,
+   "MAP": 0.6371,
+   "MRR": 0.7888,
+   "Top3": 0.8064,
+   "nDCG@5": 0.6735,
+   "UrgentRecall@3": 0.1639,
    "n": 2124,
-   "n_urgent": 473
+   "n_urgent": 488
   },
   "caregiver": {
-   "MAP": 0.6174,
-   "MRR": 0.7394,
-   "Top3": 0.7593,
-   "nDCG@5": 0.6274,
-   "UrgentRecall@3": 0.2167,
+   "MAP": 0.6195,
+   "MRR": 0.7435,
+   "Top3": 0.7612,
+   "nDCG@5": 0.6325,
+   "UrgentRecall@3": 0.2133,
    "n": 1644,
-   "n_urgent": 360
+   "n_urgent": 375
   },
   "patient": {
-   "MAP": 0.7035,
+   "MAP": 0.7032,
    "MRR": 0.9592,
    "Top3": 0.976,
    "nDCG@5": 0.8138,
@@ -28,92 +28,92 @@
    "n_urgent": 113
   },
   "yes_no": {
-   "MAP": 0.7217,
-   "MRR": 0.764,
+   "MAP": 0.721,
+   "MRR": 0.7652,
    "Top3": 0.8042,
-   "nDCG@5": 0.7418,
+   "nDCG@5": 0.7455,
    "UrgentRecall@3": null,
    "n": 424,
    "n_urgent": 0
   },
-  "train_sec": 24.1
+  "train_sec": 24.4
  },
  "text_dept": {
   "all": {
-   "MAP": 0.679,
-   "MRR": 0.7925,
-   "Top3": 0.8285,
-   "nDCG@5": 0.7017,
-   "UrgentRecall@3": 0.3108,
+   "MAP": 0.6763,
+   "MRR": 0.7909,
+   "Top3": 0.829,
+   "nDCG@5": 0.703,
+   "UrgentRecall@3": 0.3115,
    "n": 2124,
-   "n_urgent": 473
+   "n_urgent": 488
   },
   "caregiver": {
-   "MAP": 0.6507,
-   "MRR": 0.7534,
-   "Top3": 0.7893,
-   "nDCG@5": 0.6522,
-   "UrgentRecall@3": 0.4083,
+   "MAP": 0.6474,
+   "MRR": 0.7514,
+   "Top3": 0.7899,
+   "nDCG@5": 0.6537,
+   "UrgentRecall@3": 0.4053,
    "n": 1644,
-   "n_urgent": 360
+   "n_urgent": 375
   },
   "patient": {
-   "MAP": 0.7855,
+   "MAP": 0.7849,
    "MRR": 0.9392,
    "Top3": 0.976,
-   "nDCG@5": 0.8714,
+   "nDCG@5": 0.8718,
    "UrgentRecall@3": 0.0,
    "n": 480,
    "n_urgent": 113
   },
   "yes_no": {
-   "MAP": 0.7366,
-   "MRR": 0.7697,
-   "Top3": 0.8325,
-   "nDCG@5": 0.758,
+   "MAP": 0.725,
+   "MRR": 0.7616,
+   "Top3": 0.8278,
+   "nDCG@5": 0.7489,
    "UrgentRecall@3": null,
    "n": 424,
    "n_urgent": 0
   },
-  "train_sec": 38.1
+  "train_sec": 36.7
  },
  "text_full": {
   "all": {
-   "MAP": 0.7657,
-   "MRR": 0.8402,
-   "Top3": 0.8548,
-   "nDCG@5": 0.7566,
-   "UrgentRecall@3": 0.7061,
+   "MAP": 0.764,
+   "MRR": 0.8397,
+   "Top3": 0.8543,
+   "nDCG@5": 0.7578,
+   "UrgentRecall@3": 0.6803,
    "n": 2124,
-   "n_urgent": 473
+   "n_urgent": 488
   },
   "caregiver": {
-   "MAP": 0.7179,
-   "MRR": 0.8033,
-   "Top3": 0.8231,
-   "nDCG@5": 0.696,
-   "UrgentRecall@3": 0.8278,
+   "MAP": 0.7156,
+   "MRR": 0.8028,
+   "Top3": 0.8225,
+   "nDCG@5": 0.6978,
+   "UrgentRecall@3": 0.7893,
    "n": 1644,
-   "n_urgent": 360
+   "n_urgent": 375
   },
   "patient": {
-   "MAP": 0.9453,
+   "MAP": 0.9456,
    "MRR": 0.9786,
    "Top3": 0.9736,
-   "nDCG@5": 0.9641,
+   "nDCG@5": 0.9634,
    "UrgentRecall@3": 0.3186,
    "n": 480,
    "n_urgent": 113
   },
   "yes_no": {
-   "MAP": 0.7553,
-   "MRR": 0.7927,
-   "Top3": 0.842,
-   "nDCG@5": 0.775,
+   "MAP": 0.7503,
+   "MRR": 0.7849,
+   "Top3": 0.8349,
+   "nDCG@5": 0.7662,
    "UrgentRecall@3": null,
    "n": 424,
    "n_urgent": 0
   },
-  "train_sec": 41.5
+  "train_sec": 41.1
  }
 }
