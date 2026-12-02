@@ -8,93 +8,93 @@
  "history": [
   {
    "epoch": 1,
-   "loss": 3.2436,
-   "val_MAP": 0.7057,
-   "val_MRR": 0.8311,
-   "val_Top3": 0.8784,
+   "loss": 3.2438,
+   "val_MAP": 0.7065,
+   "val_MRR": 0.8324,
+   "val_Top3": 0.88,
    "val_nDCG@5": 0.7352,
-   "val_UrgentRecall@3": 0.4622,
+   "val_UrgentRecall@3": 0.4432,
    "val_n": 2103,
-   "val_n_urgent": 437
+   "val_n_urgent": 458
   },
   {
    "epoch": 2,
-   "loss": 2.5322,
-   "val_MAP": 0.7471,
-   "val_MRR": 0.8528,
+   "loss": 2.533,
+   "val_MAP": 0.748,
+   "val_MRR": 0.8542,
    "val_Top3": 0.884,
-   "val_nDCG@5": 0.7726,
-   "val_UrgentRecall@3": 0.5286,
+   "val_nDCG@5": 0.7735,
+   "val_UrgentRecall@3": 0.4956,
    "val_n": 2103,
-   "val_n_urgent": 437
+   "val_n_urgent": 458
   },
   {
    "epoch": 3,
-   "loss": 2.4748,
-   "val_MAP": 0.7764,
-   "val_MRR": 0.8651,
-   "val_Top3": 0.8866,
+   "loss": 2.4753,
+   "val_MAP": 0.7757,
+   "val_MRR": 0.8637,
+   "val_Top3": 0.8861,
    "val_nDCG@5": 0.7828,
-   "val_UrgentRecall@3": 0.5011,
+   "val_UrgentRecall@3": 0.4847,
    "val_n": 2103,
-   "val_n_urgent": 437
+   "val_n_urgent": 458
   },
   {
    "epoch": 4,
-   "loss": 2.4449,
-   "val_MAP": 0.7865,
-   "val_MRR": 0.8689,
+   "loss": 2.4452,
+   "val_MAP": 0.786,
+   "val_MRR": 0.8685,
    "val_Top3": 0.8871,
-   "val_nDCG@5": 0.7944,
-   "val_UrgentRecall@3": 0.4989,
+   "val_nDCG@5": 0.7945,
+   "val_UrgentRecall@3": 0.4825,
    "val_n": 2103,
-   "val_n_urgent": 437
+   "val_n_urgent": 458
   },
   {
    "epoch": 5,
-   "loss": 2.4299,
-   "val_MAP": 0.793,
-   "val_MRR": 0.8733,
+   "loss": 2.4302,
+   "val_MAP": 0.7933,
+   "val_MRR": 0.8737,
    "val_Top3": 0.8871,
-   "val_nDCG@5": 0.8013,
-   "val_UrgentRecall@3": 0.5195,
+   "val_nDCG@5": 0.8012,
+   "val_UrgentRecall@3": 0.4978,
    "val_n": 2103,
-   "val_n_urgent": 437
+   "val_n_urgent": 458
   }
  ],
  "test": {
   "all": {
-   "MAP": 0.7927,
-   "MRR": 0.8739,
+   "MAP": 0.7926,
+   "MRR": 0.8749,
    "Top3": 0.8916,
-   "nDCG@5": 0.8071,
-   "UrgentRecall@3": 0.5492,
+   "nDCG@5": 0.8076,
+   "UrgentRecall@3": 0.5392,
    "n": 2124,
-   "n_urgent": 488
+   "n_urgent": 497
   },
   "caregiver": {
    "MAP": 0.7582,
-   "MRR": 0.8441,
+   "MRR": 0.8453,
    "Top3": 0.8665,
-   "nDCG@5": 0.7645,
-   "UrgentRecall@3": 0.624,
+   "nDCG@5": 0.7651,
+   "UrgentRecall@3": 0.612,
    "n": 1644,
-   "n_urgent": 375
+   "n_urgent": 384
   },
   "patient": {
-   "MAP": 0.922,
+   "MAP": 0.9217,
    "MRR": 0.986,
    "Top3": 0.9856,
-   "nDCG@5": 0.9528,
-   "UrgentRecall@3": 0.3009,
+   "nDCG@5": 0.953,
+   "UrgentRecall@3": 0.292,
    "n": 480,
    "n_urgent": 113
   },
   "yes_no": {
-   "MAP": 0.8821,
-   "MRR": 0.9026,
+   "MAP": 0.8811,
+   "MRR": 0.9042,
    "Top3": 0.9788,
-   "nDCG@5": 0.9235,
+   "nDCG@5": 0.9221,
    "UrgentRecall@3": null,
    "n": 424,
    "n_urgent": 0
