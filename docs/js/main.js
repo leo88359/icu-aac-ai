@@ -202,7 +202,8 @@ function choose(id) {
     const body = stripEnd(a.text); // 例：我的胸口
     return setTimeout(() => runQuery({
       text: "那裡是什麼樣的感覺", title: `${a.label}：是什麼樣的感覺？`, prev: app.prev, scope: ["SENSE"],
-      prefer: [...(app.data.bodySense[a.id] || []), ...URGENT_IDS],
+      // 只放與該部位相關的感受；危急症狀只有在臨床規則觸發時（urgentPinned）才會置頂
+      prefer: app.data.bodySense[a.id] || [],
       // 局部感受接部位（我的胸口覺得悶悶的）；全身性感受用「我」當主詞（我覺得很喘）
       compose: (s) => (LOCAL_SENSES.includes(s.id) ? `${body}${s.text}` : s.text.startsWith("覺得") ? `我${s.text}` : s.text),
     }), 600);
