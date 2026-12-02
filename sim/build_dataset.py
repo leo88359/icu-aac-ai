@@ -93,8 +93,8 @@ class Builder:
                 s = PI_SCORE[boost.get(a, 0)] + prior.get(a, 0)
             elif intent["id"] == "fu_body_sense" and a not in intent["body_prior"].get(prev, []):
                 # 追問「某部位是什麼感覺」時，與該部位無關的感受一律 0 分（例：問胸部卻出現口乾、口渴）
-                # 唯一例外：危急症狀（吸不到氣、心跳很快、胸痛）在規則強烈指向時給 1 分，App 另有規則置頂
-                s = 1 if (a in URGENT and boost.get(a, 0) >= 2) else 0
+                # 危急症狀不在這裡例外處理：規則觸發時由 App 的安全規則層直接置頂，不需要模型學
+                s = 0
             else:
                 s = 1 + prior.get(a, 0) + BSCORE[boost.get(a, 0)]
             if s > 0: g[a] = min(3, s)
