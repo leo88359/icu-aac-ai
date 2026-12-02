@@ -93,7 +93,7 @@ We mask one group of clinical data (replace it with the training mean) and measu
 
 ```mermaid
 flowchart TB
-    A["Patient picks: chest"] --> F{"follow_up field"}
+    A["Picks: chest"] --> F{"follow_up field"}
     F -->|"body part"| Q1["Ask sensation"]
     F -->|"pain"| Q2["Ask pain score"]
     F -->|"itch, numb, SOB"| Q3["Ask severity"]
