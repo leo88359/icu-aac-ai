@@ -95,12 +95,13 @@ flowchart TB
     F -->|"body part → SENSE"| Q1["What does your chest feel like?"]
     F -->|"pain → PAIN_SCALE"| Q2["How bad, 0–10?"]
     F -->|"itch, numb, SOB… → LEVEL"| Q3["How severe?"]
+    F -->|"others"| E["No follow-up"]
     Q1 --> M["Model input: question + [prev: chest] + features"]
     M --> P["Body→sense map keeps related<br/>senses on the main screen"]
     P --> C["Full sentence spoken:<br/>My chest feels tight."]
 ```
 
-1. **Whether and what to ask next** comes from the `follow_up` field in the answer bank. This is a **rule**: clinical workflow is not left to the model. For example, choosing "pain" always leads to the pain score question.
+1. **Whether and what to ask next** comes from the `follow_up` field in the answer bank. This is a **rule**: clinical workflow is not left to the model. For example, choosing "pain" always leads to the pain score question. Only 29 of 129 answers trigger a follow-up (21 body parts and 8 sensations that need a severity). Needs, food, yes/no, people, feelings, severity levels, pain scores, and sensations that are already specific (thirsty, nauseous, hot, cold…) are spoken right away with no follow-up. Urgent answers (can't get air, chest pain, palpitations) have no follow-up either; they trigger the full-screen alert instead.
 2. **Which options to show** comes from the **model**. Its text input includes the previous answer (`What's wrong there? [prev: chest]`). In the training data, follow-up labels give points only to senses related to that body part, and 0 to everything else, so the model learned the body→sense mapping:
 
 ![Follow-up](assets/explain/4_followup_en.png)
