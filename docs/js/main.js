@@ -181,6 +181,7 @@ function askPatient(btn) {
 
 // 病人點選答案
 const stripEnd = (t) => t.replace(/[。！!？?]+$/, "");
+const LOCAL_SENSES = ["SENSE_PAIN", "SENSE_ITCH", "SENSE_SORE", "SENSE_NUMB", "SENSE_BLOAT", "SENSE_DIZZY", "SENSE_TIGHT"];
 
 function choose(id) {
   const a = app.itemsById?.[id] || app.data.answers.find((x) => x.id === id);
@@ -202,7 +203,8 @@ function choose(id) {
     return setTimeout(() => runQuery({
       text: "那裡是什麼樣的感覺", title: `${a.label}：是什麼樣的感覺？`, prev: app.prev, scope: ["SENSE"],
       prefer: [...(app.data.bodySense[a.id] || []), ...URGENT_IDS],
-      compose: (s) => (s.text.startsWith("覺得") ? `${body}${s.text}` : s.text),
+      // 局部感受接部位（我的胸口覺得悶悶的）；全身性感受用「我」當主詞（我覺得很喘）
+      compose: (s) => (LOCAL_SENSES.includes(s.id) ? `${body}${s.text}` : s.text.startsWith("覺得") ? `我${s.text}` : s.text),
     }), 600);
   }
   if (a.follow_up === "LEVEL") {
