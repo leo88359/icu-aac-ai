@@ -11,6 +11,8 @@ This project is a **reproduction and upgrade of the author's 2022 [master's thes
 
 **🎬 Walkthrough video (about 2 min, Traditional Chinese narration and subtitles): [assets/video/icu-aac-ai_intro.mp4](assets/video/icu-aac-ai_intro.mp4)**
 
+**📱 30-second short (vertical, for social media): [assets/video/icu-aac-ai_short.mp4](assets/video/icu-aac-ai_short.mp4)**
+
 | Caregiver question | Patient-initiated | Urgent alert |
 |---|---|---|
 | ![Caregiver mode](assets/01-caregiver.jpg) | ![Patient-initiated mode](assets/04-patient-mode.jpg) | ![Urgent alert](assets/05-urgent-alert.jpg) |

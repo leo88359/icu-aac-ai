@@ -11,6 +11,8 @@ AI 會同時理解「醫護問了什麼」和「病人當下的臨床狀態」�
 
 **🎬 介紹影片（約 2 分鐘，含配音與字幕）：[assets/video/icu-aac-ai_intro.mp4](assets/video/icu-aac-ai_intro.mp4)**
 
+**📱 30 秒短片（直式，適合 SNS 分享）：[assets/video/icu-aac-ai_short.mp4](assets/video/icu-aac-ai_short.mp4)**
+
 | 醫護提問 | 病人主動 | 危急警示 |
 |---|---|---|
 | ![醫護提問模式](assets/01-caregiver.jpg) | ![病人主動模式](assets/04-patient-mode.jpg) | ![危急警示](assets/05-urgent-alert.jpg) |

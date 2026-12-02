@@ -11,6 +11,8 @@ AI が「医療者の質問内容」と「患者の現在の臨床状態」の�
 
 **🎬 紹介動画（約 2 分、繁体字中国語のナレーションと字幕）：[assets/video/icu-aac-ai_intro.mp4](assets/video/icu-aac-ai_intro.mp4)**
 
+**📱 30 秒ショート動画（縦型・SNS 向け）：[assets/video/icu-aac-ai_short.mp4](assets/video/icu-aac-ai_short.mp4)**
+
 | 医療者からの質問 | 患者から発信 | 緊急アラート |
 |---|---|---|
 | ![医療者質問モード](assets/01-caregiver.jpg) | ![患者発信モード](assets/04-patient-mode.jpg) | ![緊急アラート](assets/05-urgent-alert.jpg) |
