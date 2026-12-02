@@ -5,7 +5,7 @@
 An AI-powered communication board for **ICU patients who are awake but cannot speak** because of an endotracheal tube or tracheostomy.
 The AI considers both **what the caregiver asked** and **the patient's current clinical state**, ranks the answers the patient is most likely to want to give, and speaks the chosen answer aloud with one tap.
 
-This project is a **reproduction and upgrade of the author's 2022 master's thesis**. The core idea is kept, the model is replaced with one better suited to 2026, the training data is regenerated and relabeled, and the clinical use scenarios are re-examined.
+This project is a **reproduction and upgrade of the author's 2022 [master's thesis](https://hdl.handle.net/11296/meyqk4)**. The core idea is kept, the model is replaced with one better suited to 2026, the training data is regenerated and relabeled, and the clinical use scenarios are re-examined.
 
 **▶ Live demo: <https://leo88359.github.io/icu-aac-ai/>** (Chrome recommended; the AI runs offline in the browser, and no data is uploaded. The UI is in Traditional Chinese.)
 
@@ -30,6 +30,7 @@ Existing high-tech AAC boards make the patient search through large sets of word
 | | |
 |---|---|
 | Title | *Improving the communication efficiency of artificial airway patients by natural language processing technology* (M.S., Dept. of Biomedical Engineering, National Yang Ming Chiao Tung University, 2022) |
+| Full thesis | [National Digital Library of Theses and Dissertations in Taiwan](https://hdl.handle.net/11296/meyqk4) (in Traditional Chinese) |
 | Method | Google Chinese BERT plus a "clinical department" embedding layer; 77 fixed answers; 20,430 hand-labeled examples; Android tablet with Google speech recognition and speech synthesis |
 | System evaluation | 30 raters, 16 external questions: MAP 0.67 (0.60 without department), MRR 0.86 (0.78) |
 | Clinical trial | Randomized crossover trial in an ICU (4 patients and 7 staff completed): 15.95 s per exchange vs 30.48 s with traditional methods; completion rate 100% vs 95%; significantly lower HADS depression and anxiety scores; median SUS 92.5 (patients) and 85 (staff) |
