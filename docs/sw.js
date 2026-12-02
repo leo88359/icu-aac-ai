@@ -1,5 +1,5 @@
 // Service Worker：第一次開啟後快取 App 與 AI 模型，之後可離線使用
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = [
   "./", "index.html", "css/app.css", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png",
   "js/main.js", "js/engine.js", "js/simulator.js", "js/model.js", "js/speech.js",
@@ -16,7 +16,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET") return;
-  const isOrt = url.hostname === "cdn.jsdelivr.net" && url.pathname.includes("onnxruntime-web");
+  const isOrt = url.hostname === "cdn.jsdelivr.net" && /onnxruntime-web|opencc-js/.test(url.pathname);
   const cacheFirst = isOrt || url.pathname.endsWith(".onnx"); // 大檔案：先用快取（更新模型時調整 VERSION）
   if (url.origin !== location.origin && !isOrt) return;
   // App 檔案：先用網路（拿到最新版），失敗再用快取；模型與 ONNX Runtime：先用快取

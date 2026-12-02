@@ -1,7 +1,7 @@
 import { evaluate, stateToVector, WordPieceTokenizer, rankAnswers, fallbackScores, URGENT_IDS } from "./engine.js";
 import { initialState, applyEvent, derive, EVENTS, SLIDERS, LABELS } from "./simulator.js";
 import { Ranker } from "./model.js";
-import { listen, speak, startAlarm, stopAlarm, asrSupported } from "./speech.js";
+import { listen, speak, startAlarm, stopAlarm, asrSupported, loadTraditionalConverter, toTraditional } from "./speech.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -30,6 +30,7 @@ async function boot() {
   buildStaticUI();
   newCase();
   loadModel();
+  loadTraditionalConverter();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
@@ -153,7 +154,7 @@ function renderAnswers(items) {
 
 // 醫護提問
 function askCaregiver(text) {
-  text = text.trim();
+  text = toTraditional(text.trim()); // 文字輸入也統一轉成繁體（模型以繁體中文訓練）
   if (!text) return;
   const usePrev = app.prev && FOLLOWUP_RE.test(text) && Date.now() - app.prev.at < 120000;
   logEntry("q", text);

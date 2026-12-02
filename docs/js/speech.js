@@ -4,17 +4,37 @@
 const SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
 export const asrSupported = Boolean(SR);
 
+// 簡體 → 繁體（台灣）：部分環境的 Chrome 即使指定台灣中文，仍可能回傳簡體字
+// 使用 OpenCC（opencc-js），第一次載入後由 Service Worker 快取，可離線使用
+const OPENCC_URL = "https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/cn2t.js";
+let s2t = (t) => t;
+export async function loadTraditionalConverter() {
+  try {
+    if (!globalThis.OpenCC) {
+      await new Promise((res, rej) => {
+        const el = document.createElement("script");
+        el.src = OPENCC_URL; el.onload = res; el.onerror = rej;
+        document.head.appendChild(el);
+      });
+    }
+    s2t = globalThis.OpenCC.Converter({ from: "cn", to: "tw" });
+  } catch (e) {
+    console.warn("繁簡轉換載入失敗，語音辨識結果維持原樣", e);
+  }
+}
+export const toTraditional = (t) => s2t(t);
+
 export function listen({ onInterim, onFinal, onError, onEnd }) {
   if (!SR) { onError?.("此瀏覽器不支援語音辨識，請改用文字輸入（建議使用 Chrome）"); return null; }
   const rec = new SR();
-  rec.lang = "zh-TW";
+  rec.lang = "cmn-Hant-TW"; // Chrome 的「中文（台灣，繁體）」代碼
   rec.interimResults = true;
   rec.maxAlternatives = 1;
   rec.continuous = false;
   rec.onresult = (e) => {
     let interim = "", final = "";
     for (const r of e.results) (r.isFinal ? (final += r[0].transcript) : (interim += r[0].transcript));
-    if (final) onFinal?.(final.trim()); else onInterim?.(interim);
+    if (final) onFinal?.(s2t(final.trim())); else onInterim?.(s2t(interim));
   };
   rec.onerror = (e) => onError?.(e.error === "not-allowed" ? "麥克風權限被拒絕，請在網址列允許麥克風" : `語音辨識錯誤：${e.error}`);
   rec.onend = () => onEnd?.();
