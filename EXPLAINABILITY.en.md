@@ -20,7 +20,7 @@ flowchart TB
     R -->|"training"| L["Auto labels"]
     L --> M["Model training"]
     R -->|"app runtime"| W["AI reasons"]
-    Q["Caregiver question"] --> M2["Trained model"]
+    Q["Question"] --> M2["Trained model"]
     S --> M2
     M2 --> O["Ranked options"]
     W --> O
@@ -98,9 +98,9 @@ flowchart TB
     F -->|"pain"| Q2["Ask pain score"]
     F -->|"itch, numb, SOB"| Q3["Ask severity"]
     F -->|"others"| E["No follow-up"]
-    Q1 --> M["Model ranks options"]
-    M --> P["Body→sense map"]
-    P --> C["Speak full sentence"]
+    Q1 --> M["Model ranks"]
+    M --> P["Sense map"]
+    P --> C["Speak it"]
 ```
 
 > Example: pick 胸部 (chest) → follow-up 「你的胸口是什麼樣的感覺？」 ("What does your chest feel like?") → model input "question + ［上一輪：胸部］ + clinical features" → related sensations stay on the main screen, the rest go to "More options" → speaks 「我的胸口覺得悶悶的。」 ("My chest feels tight.")
