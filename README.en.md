@@ -163,6 +163,8 @@ tools/       YAML → app JSON conversion (including rule conditions → JavaScr
 
 ## Author
 
-**Tsung-Tse Ho**: a respiratory therapist turned medical-technology project manager. I worked as a respiratory therapist at a medical center, then led deployments of digital pathology and medical AI. M.S. in Biomedical Engineering, National Yang Ming Chiao Tung University.
+**Tsung-Tse Ho**
 
-I was responsible for the clinical scenarios, rule review, and product design. Implementation and data generation were done with AI assistance (Claude).
+I began my career as a respiratory therapist at a medical center, then moved into medical-technology project management, leading hospital deployments of digital pathology and medical AI. I hold an M.S. in Biomedical Engineering from National Yang Ming Chiao Tung University, and this project builds on my master's thesis.
+
+I designed the clinical scenarios, reviewed the rules, and shaped the product. The code and simulated data were built in collaboration with an AI assistant (Claude).
