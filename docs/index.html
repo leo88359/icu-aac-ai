@@ -61,6 +61,11 @@
             <button type="submit" class="btn-primary">送出</button>
           </form>
         </div>
+        <div class="asr-confirm" id="asrConfirm" hidden>
+          <span>語音辨識結果：</span><b id="asrText"></b>
+          <button class="btn-primary" id="btnAsrSend">✓ 送出</button>
+          <button class="btn-ghost" id="btnAsrDel">✕ 辨識錯誤，刪除</button>
+        </div>
         <div class="examples" id="examples"></div>
         <div class="context-chip" id="prevChip" hidden></div>
       </div>

@@ -160,3 +160,11 @@ button { font: inherit; cursor: pointer; }
   .quickbar { grid-template-columns: repeat(3, 1fr); }
   .case-chip { max-width: 100%; }
 }
+
+/* 語音辨識確認列 */
+.asr-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 14px; background: #fff8e6; border: 1px solid #f0d49a; border-radius: 12px; font-size: 1.05rem; }
+.asr-confirm b { font-size: 1.2rem; color: var(--teal); }
+.asr-confirm .btn-primary { padding: 8px 16px; }
+.log li { position: relative; }
+.log-del { position: absolute; top: 4px; right: 4px; border: 0; background: transparent; color: var(--muted); font-size: .8rem; cursor: pointer; }
+.log-del:hover { color: var(--danger); }

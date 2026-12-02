@@ -1,7 +1,7 @@
 import { evaluate, stateToVector, WordPieceTokenizer, rankAnswers, fallbackScores, URGENT_IDS } from "./engine.js";
 import { initialState, applyEvent, derive, EVENTS, SLIDERS, LABELS } from "./simulator.js";
 import { Ranker } from "./model.js";
-import { listen, speak, startAlarm, stopAlarm, asrSupported, loadTraditionalConverter, toTraditional } from "./speech.js";
+import { listen, speakPatient, speakSystem, patientVoice, systemVoice, startAlarm, stopAlarm, asrSupported, loadTraditionalConverter, toTraditional } from "./speech.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -83,7 +83,8 @@ function renderMonitor() {
     vital("cpot", "CPOT", s.cpot, "/8", s.cpot >= 3),
     s.vent_alarm !== "none" ? vital("alarm abn", "警報", LABELS.vent_alarm[s.vent_alarm]) : "",
   ].join("");
-  $("narrative").textContent = c.narrative;
+  const pv = patientVoice(voiceProfile());
+  $("narrative").textContent = `${c.narrative}　🔊 病人語音：${pv.desc}；系統追問：${systemVoice(pv).desc}`;
   $("camBanner").hidden = s.cam_icu === "negative";
 }
 
@@ -167,8 +168,19 @@ function renderAnswers(items, mainCount = SHOW_TOP) {
   app.itemsById = Object.fromEntries(items.map((a) => [a.id, a]));
 }
 
+const voiceProfile = () => ({ age: app.state?.age ?? 60, sex: app.state?.sex ?? "M" });
+
+// 語音辨識結果確認：送出才會排序與記錄；辨識錯誤可直接刪除，不留任何紀錄
+function showAsrConfirm(text) {
+  $("askInput").value = text;
+  $("asrText").textContent = text;
+  $("asrConfirm").hidden = false;
+}
+function hideAsrConfirm() { $("asrConfirm").hidden = true; }
+
 // 醫護提問
 function askCaregiver(text) {
+  hideAsrConfirm();
   text = toTraditional(text.trim()); // 文字輸入也統一轉成繁體（模型以繁體中文訓練）
   if (!text) return;
   const usePrev = app.prev && FOLLOWUP_RE.test(text) && Date.now() - app.prev.at < 120000;
@@ -190,7 +202,7 @@ const stripEnd = (t) => t.replace(/[。！!？?]+$/, "");
 const toYou = (t) => t.replace(/^我的/, "你的").replace(/^我/, "你");
 // 系統自動追問：醫護此時沒有開口，由系統把問題唸給病人聽（排在病人回答的語音之後）
 function askAloud(q) {
-  speak(q, { queue: true });
+  speakSystem(q, voiceProfile());
   logEntry("auto", q);
 }
 const LOCAL_SENSES = ["SENSE_PAIN", "SENSE_ITCH", "SENSE_SORE", "SENSE_NUMB", "SENSE_BLOAT", "SENSE_DIZZY", "SENSE_TIGHT"];
@@ -200,7 +212,7 @@ function choose(id) {
   if (!a) return;
   // 部位單獨唸出「我的胸口。」語意不完整 → 改為「我的胸口不舒服。」
   const sentence = a.category === "BODY" && a.follow_up === "SENSE" ? `${stripEnd(a.text)}不舒服。` : a.text;
-  speak(sentence);
+  speakPatient(sentence, voiceProfile());
   const urgent = URGENT_IDS.includes(id) || id === "LEVEL_SEVERE";
   logEntry("a", sentence, urgent);
   toast(`🔊 ${sentence}`);
@@ -255,7 +267,7 @@ function choosePain(n) {
   const ctx = app.painContext && /痛/.test(app.painContext) ? app.painContext : null; // 例：我的胸口覺得痛痛的
   const text = n === 0 ? "我現在不痛。" : ctx ? `${ctx}，大概 ${n} 分。` : `我的疼痛大概是 ${n} 分。`;
   app.painContext = null;
-  speak(text); logEntry("a", text, n >= 7); toast(`🔊 ${text}`);
+  speakPatient(text, voiceProfile()); logEntry("a", text, n >= 7); toast(`🔊 ${text}`);
   if (n >= 7) showAlert(`疼痛 ${n} 分`);
 }
 
@@ -271,6 +283,12 @@ function logEntry(kind, text, urgent = false) {
   const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
   const who = { q: "醫護", a: "病人", sys: "系統", auto: "系統追問" }[kind];
   li.innerHTML = `<time>${t} ${who}</time>${esc(text)}`;
+  if (kind === "q") { // 已送出的醫護提問若是辨識錯誤，也可以從紀錄刪除
+    const del = document.createElement("button");
+    del.className = "log-del"; del.title = "辨識錯誤，刪除這筆"; del.textContent = "✕";
+    del.onclick = () => { li.remove(); if (app.last && app.last.text === text) clearAnswers(); };
+    li.appendChild(del);
+  }
   $("log").prepend(li);
 }
 
@@ -296,6 +314,8 @@ function buildStaticUI() {
 
   document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => setMode(t.dataset.mode)));
   $("askForm").onsubmit = (e) => { e.preventDefault(); askCaregiver($("askInput").value); };
+  $("btnAsrSend").onclick = () => askCaregiver($("askInput").value);
+  $("btnAsrDel").onclick = () => { $("askInput").value = ""; hideAsrConfirm(); toast("已刪除辨識結果，請重新說一次"); };
 
   let rec = null;
   $("btnMic").onclick = () => {
@@ -303,7 +323,7 @@ function buildStaticUI() {
     $("btnMic").classList.add("listening");
     rec = listen({
       onInterim: (t) => ($("askInput").value = t),
-      onFinal: (t) => { $("askInput").value = t; askCaregiver(t); },
+      onFinal: (t) => showAsrConfirm(t), // 先讓醫護確認辨識結果，錯了可刪除、不會留下紀錄
       onError: (m) => toast(m),
       onEnd: () => { rec = null; $("btnMic").classList.remove("listening"); },
     });
@@ -353,6 +373,11 @@ function buildStaticUI() {
     app.state[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     onStateChanged();
   };
+}
+
+function clearAnswers() {
+  app.last = null; $("answers").innerHTML = ""; $("moreWrap").hidden = true;
+  $("questionLine").innerHTML = "<small>按麥克風或點選下方範例問句開始</small>";
 }
 
 function setMode(mode) {
