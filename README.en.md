@@ -55,11 +55,11 @@ flowchart TB
   subgraph Data["Data (all simulated)"]
     T["21 case<br/>templates"] --> S["Case simulator<br/>200 cases"]
     R["39 clinical rules<br/>RT-reviewed"] --> L["Multi-label<br/>graded labels"]
-    Q["Question bank<br/>colloquial + ASR typos"] --> L
+    Q["Question bank<br/>colloquial<br/>+ ASR typos"] --> L
     S --> L
   end
-  L --> D[("~14,000 examples<br/>split by case")]
-  D --> M["Training<br/>bge-small-zh<br/>+ clinical features"]
+  L --> D[("~14,000<br/>examples<br/>split by case")]
+  D --> M["Training<br/>bge-small-zh<br/>+ clinical<br/>features"]
   M --> O["ONNX int8<br/>24 MB"]
   subgraph App["PWA (offline in-browser inference)"]
     O --> I["ONNX<br/>Runtime Web"]
