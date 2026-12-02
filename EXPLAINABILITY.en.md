@@ -8,7 +8,7 @@ Every time the app ranks answer options, it shows an "AI reason" next to some of
 2. **Where the "AI reasons" come from, and how the model learned them**: the reasons are not made up by the model
 3. **How the next follow-up question is chosen**
 
-All charts are computed with **the same int8 ONNX model the app loads** (reproduce with `python tools/explain.py`; data in [`results/explain.json`](results/explain.json)).
+All charts are computed with **the same int8 ONNX model the app loads** (reproduce with `python tools/explain.py`; data in [`results/explain.json`](results/explain.json)). The project's language data is Traditional Chinese (Taiwan), so questions and answer options are **shown in the original Chinese with an English translation in brackets**.
 
 ---
 
@@ -47,15 +47,15 @@ Method: take 40 test patients, set all vitals to normal, **change only one value
 
 | Value changed | Answer | Mean rank, normal → extreme |
 |---|---|---|
-| SpO₂ 99 → 84% | Can't get air | 22.5 → **2.5** |
-| SpO₂ 99 → 84% | Short of breath | 8.7 → **2.6** |
-| Temp 36.0 → 40.0°C | Hot | 22.9 → **1.1** |
-| Minutes since turn 0 → 300 | Turn me | 18.1 → **1.0** |
-| CPOT 0 → 8 | Pain medicine | 30.6 → **1.1** |
+| SpO₂ 99 → 84% | 吸不到氣 (can't get air) | 22.5 → **2.5** |
+| SpO₂ 99 → 84% | 喘 (short of breath) | 8.7 → **2.6** |
+| Temp 36.0 → 40.0°C | 熱 (hot) | 22.9 → **1.1** |
+| Minutes since turn 0 → 300 | 翻身 (turn me) | 18.1 → **1.0** |
+| CPOT 0 → 8 | 止痛藥 (pain medicine) | 30.6 → **1.1** |
 
 - **The curves are steepest around the rule thresholds (dashed lines)**, such as SpO₂ 90% and 38.3°C. The model found the thresholds from the labels.
-- It is not a hard cut like a rule but a **smooth rise**: at SpO₂ 92%, "can't get air" is already moving up. For patients, reacting early is usually a good thing.
-- **Controls (grey "itchy", red "suction") barely move**, so the model is not just pushing every option up. It only pushes up the answers related to that value.
+- It is not a hard cut like a rule but a **smooth rise**: at SpO₂ 92%, 吸不到氣 (can't get air) is already moving up. For patients, reacting early is usually a good thing.
+- **Controls (grey 癢 "itchy", red 抽痰 "suction") barely move**, so the model is not just pushing every option up. It only pushes up the answers related to that value.
 
 ---
 
@@ -79,10 +79,10 @@ We mask one group of clinical data (replace it with the training mean) and measu
 
 ![Occlusion](assets/explain/3_occlusion_en.png)
 
-- **Palpitations, can't get air, hot → vital signs** (HR, SpO₂, temperature).
-- **Turn me, pain medicine → nursing events/scales** (minutes since turn, CPOT).
-- **Sputum → nursing events (secretion amount, time since suction) + vitals (SpO₂)**: the model uses both, the same way a respiratory therapist decides whether a patient needs suctioning.
-- **Thirsty → demographics**: this group includes the diet order, and the model learned that NPO patients are thirsty.
+- **心跳很快 (palpitations), 吸不到氣 (can't get air), 熱 (hot) → vital signs** (HR, SpO₂, temperature).
+- **翻身 (turn me), 止痛藥 (pain medicine) → nursing events/scales** (minutes since turn, CPOT).
+- **有痰 (sputum) → nursing events (secretion amount, time since suction) + vitals (SpO₂)**: the model uses both, the same way a respiratory therapist decides whether a patient needs suctioning.
+- **口渴 (thirsty) → demographics**: this group includes the diet order, and the model learned that NPO patients are thirsty.
 - **Honest note**: the ventilator column is low. In the simulated data, ventilator alarms are rare and overlap with SpO₂ and secretions, so the model seldom relies on them alone. This is a limit of the simulation.
 
 ---
@@ -106,9 +106,9 @@ flowchart TB
 
 ![Follow-up](assets/explain/4_followup_en.png)
 
-   The same "What's wrong there?" after **chest** → short of breath, pain, chest pain, tight; **throat** → dry mouth, tube discomfort, sputum; **abdomen** → bloated, nauseous, hungry.
+   The same 「那裡怎麼了？」 ("What's wrong there?") after **胸部 (chest)** → 喘 (short of breath), 痛 (pain), 胸痛 (chest pain), 悶 (tight); **喉嚨 (throat)** → 口乾 (dry mouth), 管子不舒服 (tube discomfort), 有痰 (sputum); **肚子 (abdomen)** → 脹 (bloated), 想吐 (nauseous), 餓 (hungry).
 
-3. **Safety net**: the model sometimes gives a little weight to an unrelated option, such as "dizzy" for the left leg (0.09). The app then uses the body→sense map (`body_sense.json`) to keep related senses on the main screen and puts the rest under "More options". Urgent options (chest pain, can't get air, palpitations) are pinned to the top only when the rules require it.
+3. **Safety net**: the model sometimes gives a little weight to an unrelated option, such as 暈 (dizzy) for 左腳 (left leg) (0.09). The app then uses the body→sense map (`body_sense.json`) to keep related senses on the main screen and puts the rest under "More options". Urgent options (chest pain, can't get air, palpitations) are pinned to the top only when the rules require it.
 
 ---
 

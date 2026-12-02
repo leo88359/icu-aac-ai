@@ -1,6 +1,6 @@
 """可解釋性分析：用 App 實際載入的 int8 ONNX 模型，回答「AI 為什麼這樣排序」。
 
-產出 assets/explain/*.png（zh 與 en 兩版）與 results/explain.json：
+產出 assets/explain/*.png（zh／en／ja 三版；問句與答案保留繁中語料，en／ja 版附翻譯）與 results/explain.json：
   1_sweeps     反事實掃描：只改一個臨床數值，看答案名次怎麼變（模型學到的「門檻」）
   2_rules      規則權重 vs 模型學到的效果：規則表裡越重要的規則，模型是否也學得越強
   3_occlusion  遮蔽分析：拿掉某一類臨床資料，各答案分數掉多少（模型在看哪些資料）
@@ -25,42 +25,88 @@ CAT = {a["id"]: a["category"] for a in ANSWERS}
 IN_CAT = {c: [AID2IDX[a["id"]] for a in ANSWERS if a["category"] == c] for c in {a["category"] for a in ANSWERS}}
 QB = yaml.safe_load((ROOT / "data" / "question_bank.yaml").read_text(encoding="utf-8"))
 SCOPE = {i["id"]: i["scope"] for i in QB["caregiver_intents"]}
-EN = {"SENSE_SOB": "Short of breath", "SENSE_AIRHUNGER": "Can't get air", "SENSE_ITCH": "Itchy",
-      "SENSE_HOT": "Hot", "SENSE_COLD": "Cold", "SENSE_THIRSTY": "Thirsty", "NEED_TURN": "Turn me",
-      "NEED_SUCTION": "Suction", "NEED_ANALGESIC": "Pain medicine", "NEED_FAN": "Fan", "SENSE_PAIN": "Pain",
-      "SENSE_TIGHT": "Tight", "SENSE_CHESTPAIN": "Chest pain", "SENSE_PALP": "Palpitations",
-      "SENSE_SPUTUM": "Sputum", "SENSE_DRYMOUTH": "Dry mouth", "SENSE_TUBE": "Tube discomfort",
-      "SENSE_BLOAT": "Bloated", "SENSE_NAUSEA": "Nauseous", "SENSE_HUNGRY": "Hungry", "SENSE_NUMB": "Numb",
-      "SENSE_SORE": "Sore", "SENSE_DIZZY": "Dizzy", "SENSE_TIRED": "Tired", "SENSE_NOSLEEP": "Can't sleep",
-      "SENSE_WEAK": "Weak", "SENSE_OK": "OK", "NEED_BLANKET": "Blanket", "NEED_MOISTEN": "Moisten mouth",
-      "NEED_UNRESTRAIN": "Untie hands", "PERSON_FAMILY": "Family", "NEED_STOOL": "Bowel movement",
-      "NEED_URINE": "Urinate", "BODY_ABD": "Abdomen", "BODY_BREATH": "Breathing", "NEED_WHENTUBE": "When tube out?",
-      "SOCIAL_ANXIOUS": "Anxious", "SOCIAL_SCARED": "Scared", "NEED_LIGHTOFF": "Lights off",
-      "BODY_CHEST": "Chest", "BODY_THROAT": "Throat", "BODY_LEG_L": "Left leg", "NEED_SCRATCH": "Scratch",
-      "NEED_HOME": "Go home", "NEED_BEDUP": "Raise bed", "NEED_WRITE": "Write", "NEED_NOBLANKET": "Remove blanket", "SOCIAL_LONELY": "Lonely", "NEED_ORALCARE": "Oral care", "BODY_BACK": "Back", "NEED_SLEEP": "Sleep", "NEED_QUIET": "Quiet", "NEED_CONDITION": "My condition", "BODY_HEAD": "Head", "BODY_WOUND": "Wound", "NEED_DIAPER": "Diaper", "NEED_EAT": "Eat", "NEED_GLASSES": "Glasses", "PERSON_RT": "RT"}
-T = {  # 圖表文字（zh / en）
-    "zh": {"rank": "在選項中的名次（1 = 第一個）", "avg": "（40 位病人平均）", "thr": "規則門檻",
-           "s1": "反事實掃描：只改變一個臨床數值，其餘不變", "q_feel": "問：「你現在覺得怎麼樣？」",
-           "q_need": "問：「需要什麼幫忙嗎？」", "spo2": "SpO₂ (%)", "temp": "體溫 (°C)",
+# 圖中的關鍵字（問句、答案）一律保留原本的繁體中文語料，英文版／日文版在旁邊附上翻譯
+TR = {  # id: (English, 日本語)
+    "SENSE_SOB": ("short of breath", "息苦しい"), "SENSE_AIRHUNGER": ("can't get air", "息が吸えない"),
+    "SENSE_ITCH": ("itchy", "かゆい"), "SENSE_HOT": ("hot", "暑い"), "SENSE_COLD": ("cold", "寒い"),
+    "SENSE_THIRSTY": ("thirsty", "喉が渇く"), "SENSE_PAIN": ("pain", "痛い"), "SENSE_TIGHT": ("tight", "圧迫感"),
+    "SENSE_CHESTPAIN": ("chest pain", "胸痛"), "SENSE_PALP": ("palpitations", "動悸"), "SENSE_SPUTUM": ("sputum", "痰"),
+    "SENSE_DRYMOUTH": ("dry mouth", "口の渇き"), "SENSE_TUBE": ("tube discomfort", "チューブが不快"),
+    "SENSE_BLOAT": ("bloated", "張る"), "SENSE_NAUSEA": ("nauseous", "吐き気"), "SENSE_HUNGRY": ("hungry", "空腹"),
+    "SENSE_NUMB": ("numb", "しびれ"), "SENSE_SORE": ("sore", "だるい痛み"), "SENSE_DIZZY": ("dizzy", "めまい"),
+    "NEED_TURN": ("turn me", "体位変換"), "NEED_SUCTION": ("suction", "吸引"), "NEED_ANALGESIC": ("pain medicine", "鎮痛薬"),
+    "NEED_FAN": ("fan", "扇風機"), "NEED_BEDUP": ("raise bed", "ベッドを起こす"), "NEED_NOBLANKET": ("remove blanket", "布団を外す"),
+    "NEED_ORALCARE": ("oral care", "口腔ケア"), "NEED_WRITE": ("write", "字を書きたい"), "SOCIAL_LONELY": ("want company", "誰かにいてほしい"),
+    "BODY_ABD": ("abdomen", "おなか"), "BODY_BACK": ("back", "背中"), "BODY_BREATH": ("breathing", "呼吸"),
+    "BODY_CHEST": ("chest", "胸"), "BODY_LEG_L": ("left leg", "左足"), "BODY_THROAT": ("throat", "のど"),
+}
+RULE_NAME = {  # 規則是臨床條件（不是語料），用各語言的名稱
+    "R01_desat": ("血氧下降", "Desaturation", "SpO₂低下"), "R02_tachypnea": ("呼吸急促", "Tachypnea", "頻呼吸"),
+    "R07_ett_discomfort": ("經口插管不適", "ETT discomfort", "経口挿管の不快"), "R09_trach": ("氣切", "Tracheostomy", "気管切開"),
+    "R12_fever": ("發燒", "Fever", "発熱"), "R14_chest_cardiac": ("心臟科＋生命徵象變化", "Cardiac + vitals change", "心臓科＋バイタル変化"),
+    "R20_pain_high": ("CPOT 偏高", "High CPOT", "CPOT 高値"), "R22_abd_surgery": ("腹部術後", "Abdominal surgery", "腹部術後"),
+    "R23_chest_cardiac_surgery": ("胸部／心臟術後", "Chest/cardiac surgery", "胸部・心臓術後"),
+    "R26_abd_distension": ("腹脹", "Abd. distension", "腹部膨満"), "R30_turn_due": ("該翻身了", "Turn due", "体位変換の時間"),
+    "R52_long_stay": ("住加護病房多天", "Long ICU stay", "ICU 長期滞在"),
+}
+Q_FEEL, Q_NEED, Q_FU = "你現在覺得怎麼樣？", "需要什麼幫忙嗎？", "那裡怎麼了？"
+QTR = {Q_FEEL: ("How do you feel now?", "今の気分はどう？"), Q_NEED: ("What do you need?", "何か手伝おうか？"),
+       Q_FU: ("What's wrong there?", "そこはどうしたの？")}
+LI = {"zh": None, "en": 0, "ja": 1}
+
+
+def lab(a, lang):
+    zh = LABEL_OF[a]
+    if lang == "zh" or a not in TR: return zh
+    t = TR[a][LI[lang]]
+    return f"{zh} ({t})" if lang == "en" else f"{zh}（{t}）"
+
+
+def qlab(q, lang):
+    if lang == "zh": return f"「{q}」"
+    t = QTR[q][LI[lang]]
+    return f"「{q}」 (\"{t}\")" if lang == "en" else f"「{q}」（{t}）"
+
+
+def rule_lab(r, lang):
+    return RULE_NAME.get(r, (r, r, r))[{"zh": 0, "en": 1, "ja": 2}[lang]]
+
+
+T = {
+    "zh": {"rank": "在同類選項中的名次（1 = 第一個）", "avg": "（40 位病人平均）", "thr": "規則門檻", "q": "問：",
+           "s1": "反事實掃描：只改變一個臨床數值，其餘不變", "spo2": "SpO₂ (%)", "temp": "體溫 (°C)",
            "turn": "距上次翻身（分鐘）", "cpot": "CPOT 疼痛分數",
            "s2": "規則表的權重 vs 模型自己學到的效果（測試集）", "w": "規則權重",
-           "lift": "規則成立時，該答案在同類選項中往前移（百分位）", "s3": "遮蔽分析：拿掉一類資料後，答案分數下降多少",
+           "lift": "規則成立時，該答案在同類選項中往前移（百分位）",
+           "s2b": "{n} 組規則→答案・{p:.0f}% 往前移・Spearman ρ（權重, 效果）= {r:.2f}",
+           "s3": "遮蔽分析：拿掉一類資料後，答案分數下降多少",
            "s3c": "（數字 = 分數下降量；紅＝靠這類資料提高此答案，藍＝這類資料反而壓低此答案）",
            "groups": ["科別・診斷", "基本資料", "生命徵象", "呼吸器", "護理事件・量表", "時間"],
-           "s4": "多輪追問：同一句「那裡怎麼了？」，上一輪部位不同，選項就不同", "prev": "上一輪：",
-           "prob": "模型信心（範圍內 softmax）", "lab": lambda a: LABEL_OF[a]},
-    "en": {"rank": "Rank among options (1 = first)", "avg": " (mean of 40 patients)", "thr": "rule threshold",
-           "s1": "Counterfactual sweep: change one clinical value, keep everything else", "q_feel": 'Q: "How do you feel now?"',
-           "q_need": 'Q: "What do you need?"', "spo2": "SpO₂ (%)", "temp": "Temperature (°C)",
-           "turn": "Minutes since last turn", "cpot": "CPOT pain score",
+           "s4": "多輪追問：同一句{q}，上一輪部位不同，選項就不同", "prev": "上一輪：",
+           "prob": "模型信心（範圍內 softmax）"},
+    "en": {"rank": "Rank within its category (1 = first)", "avg": " — mean of 40 patients", "thr": "rule threshold", "q": "Q: ",
+           "s1": "Counterfactual sweep: change one clinical value, keep everything else", "spo2": "SpO₂ (%)",
+           "temp": "Temperature (°C)", "turn": "Minutes since last turn", "cpot": "CPOT pain score",
            "s2": "Rule weight in the rule table vs. effect the model learned (test set)", "w": "rule weight",
-           "lift": "Moved up within its category when the rule fires (percentile pts)", "s3": "Occlusion: score drop when one data group is removed",
+           "lift": "Moved up within its category when the rule fires (percentile pts)",
+           "s2b": "{n} rule→answer pairs · {p:.0f}% move up · Spearman ρ(weight, effect) = {r:.2f}",
+           "s3": "Occlusion: score drop when one data group is removed",
            "s3c": "(value = score drop; red = this group pushes the answer up, blue = pushes it down)",
            "groups": ["Department/Dx", "Demographics", "Vital signs", "Ventilator", "Nursing events/scales", "Time"],
-           "s4": 'Multi-turn: the same follow-up "What\'s wrong there?" gives different options by previous answer',
-           "prev": "Previous: ", "prob": "Model confidence (softmax within scope)", "lab": lambda a: EN.get(a, a)},
+           "s4": "Multi-turn: the same follow-up {q} gives different options depending on the previous answer",
+           "prev": "Previous: ", "prob": "Model confidence (softmax within category)"},
+    "ja": {"rank": "同じカテゴリー内の順位（1 = 最上位）", "avg": "（患者 40 人の平均）", "thr": "ルールのしきい値", "q": "質問：",
+           "s1": "反実仮想スイープ：臨床の値を 1 つだけ変え、ほかは固定", "spo2": "SpO₂ (%)", "temp": "体温 (°C)",
+           "turn": "前回の体位変換からの時間（分）", "cpot": "CPOT 疼痛スコア",
+           "s2": "ルール表の重み vs モデルが学んだ効果（テストセット）", "w": "ルールの重み",
+           "lift": "ルール成立時にカテゴリー内で上がった幅（パーセンタイル）",
+           "s2b": "ルール→回答 {n} 組・{p:.0f}% が上昇・Spearman ρ（重み, 効果）= {r:.2f}",
+           "s3": "遮蔽分析：データのグループを 1 つ隠したときのスコア低下",
+           "s3c": "（数値 = スコアの低下量。赤＝そのデータで回答が上がる、青＝そのデータで回答が下がる）",
+           "groups": ["診療科・診断", "基本情報", "バイタル", "人工呼吸器", "看護イベント・スケール", "時間"],
+           "s4": "追加質問：同じ{q}でも、前回の部位によって選択肢が変わる", "prev": "前回：",
+           "prob": "モデルの確信度（カテゴリー内 softmax）"},
 }
-BODY_EN = {"BODY_CHEST": "Chest", "BODY_THROAT": "Throat", "BODY_ABD": "Abdomen", "BODY_LEG_L": "Left leg"}
 
 NEUTRAL = dict(spo2=97, d_spo2=0, rr=18, vent_alarm="none", d_ppeak=0, vt=450, fio2=0.35, hr=85, map=80,
                sbp=120, temp=36.8, d_temp=0.0, st_change=False, cpot=0, min_since_analgesic=60,
@@ -88,12 +134,12 @@ def within_rank(sc, aid, cat):
 
 def sweeps(m):
     bases = base_states()
-    panels = [("spo2", np.arange(99, 83, -1), "你現在覺得怎麼樣？", "SENSE", ["SENSE_SOB", "SENSE_AIRHUNGER", "SENSE_ITCH"], 90, "q_feel"),
-              ("temp", np.round(np.arange(36.0, 40.01, 0.25), 2), "你現在覺得怎麼樣？", "SENSE", ["SENSE_HOT", "SENSE_THIRSTY", "SENSE_ITCH"], 38.3, "q_feel"),
-              ("min_since_turn", np.arange(0, 301, 20), "需要什麼幫忙嗎？", "NEED", ["NEED_TURN", "NEED_SUCTION"], 120, "q_need"),
-              ("cpot", np.arange(0, 9), "需要什麼幫忙嗎？", "NEED", ["NEED_ANALGESIC", "NEED_SUCTION"], 3, "q_need")]
+    panels = [("spo2", np.arange(99, 83, -1), Q_FEEL, "SENSE", ["SENSE_SOB", "SENSE_AIRHUNGER", "SENSE_ITCH"], 90),
+              ("temp", np.round(np.arange(36.0, 40.01, 0.25), 2), Q_FEEL, "SENSE", ["SENSE_HOT", "SENSE_THIRSTY", "SENSE_ITCH"], 38.3),
+              ("min_since_turn", np.arange(0, 301, 20), Q_NEED, "NEED", ["NEED_TURN", "NEED_SUCTION"], 120),
+              ("cpot", np.arange(0, 9), Q_NEED, "NEED", ["NEED_ANALGESIC", "NEED_SUCTION"], 3)]
     res = {}
-    for key, xs, q, cat, aids, thr, qk in panels:
+    for key, xs, q, cat, aids, thr in panels:
         R = {a: [] for a in aids}
         for x in xs:
             per = {a: [] for a in aids}
@@ -102,7 +148,7 @@ def sweeps(m):
                 sc = m.score_state(q, s)
                 for a in aids: per[a].append(within_rank(sc, a, cat))
             for a in aids: R[a].append(float(np.mean(per[a])))
-        res[key] = {"x": [float(v) for v in xs], "ranks": R, "thr": thr, "q": qk, "n_cat": len(IN_CAT[cat])}
+        res[key] = {"x": [float(v) for v in xs], "ranks": R, "thr": thr, "q": q, "n_cat": len(IN_CAT[cat])}
     return res
 
 
@@ -168,7 +214,7 @@ def followup(m):
     b = base_states(1)[0]
     out = {}
     for body in ["BODY_CHEST", "BODY_THROAT", "BODY_ABD", "BODY_LEG_L"]:
-        sc = m.score_state(f"那裡怎麼了？［上一輪：{LABEL_OF[body]}］", b)
+        sc = m.score_state(f"{Q_FU}［上一輪：{LABEL_OF[body]}］", b)
         idx = np.array(IN_CAT["SENSE"]); p = np.exp(sc[idx] - sc[idx].max()); p /= p.sum()
         order = np.argsort(-p)[:6]
         out[body] = [(ANSWER_IDS[idx[i]], float(p[i])) for i in order]
@@ -180,60 +226,63 @@ COL = ["#1f77b4", "#d62728", "#7f7f7f", "#2ca02c"]
 
 
 def plot_all(res, lang):
-    t = T[lang]; lab = t["lab"]
+    # 日文版用日文字形（Noto Sans CJK JP 也涵蓋繁中字），其餘用繁中字形
+    plt.rcParams["font.family"] = ["Noto Sans CJK JP" if lang == "ja" else "Noto Sans CJK TC", "DejaVu Sans"]
+    t = T[lang]; L = lambda a: lab(a, lang)
     # 1 sweeps
-    fig, axs = plt.subplots(2, 2, figsize=(12, 8.4))
+    fig, axs = plt.subplots(2, 2, figsize=(13, 9))
     for ax, key, xl in zip(axs.flat, ["spo2", "temp", "min_since_turn", "cpot"], ["spo2", "temp", "turn", "cpot"]):
         d = res["sweeps"][key]
         for c, (a, ys) in zip(COL, d["ranks"].items()):
-            ax.plot(d["x"], ys, "-o", ms=3.5, color=c, label=lab(a), lw=2)
+            ax.plot(d["x"], ys, "-o", ms=3.5, color=c, label=L(a), lw=2)
         ax.axvline(d["thr"], ls="--", color="#999"); ax.text(d["thr"], 1.0, f" {t['thr']}", color="#777", fontsize=9, va="bottom")
-        ax.invert_yaxis(); ax.set_ylim(min(12, d["n_cat"]) + .5, .5)
+        ax.set_ylim(min(12, d["n_cat"]) + .5, .5)
         if key == "spo2": ax.invert_xaxis()
-        ax.set_xlabel(t[xl]); ax.set_ylabel(t["rank"]); ax.set_title(t[d["q"]] + t["avg"], fontsize=11)
+        ax.set_xlabel(t[xl]); ax.set_ylabel(t["rank"]); ax.set_title(t["q"] + qlab(d["q"], lang) + t["avg"], fontsize=10.5)
         ax.legend(fontsize=9, frameon=False); ax.grid(alpha=.25)
     fig.suptitle(t["s1"], fontsize=14, weight="bold"); fig.tight_layout(); fig.savefig(OUT / f"1_sweeps_{lang}.png", dpi=130); plt.close(fig)
 
     # 2 rules vs model
     pr = sorted(res["rules"], key=lambda x: -x["lift"])
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 6.2), gridspec_kw={"width_ratios": [1, 1.5]})
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(14, 6.4), gridspec_kw={"width_ratios": [1, 1.6]})
     ws = sorted({p["w"] for p in pr}); data = [[p["lift"] for p in pr if p["w"] == w] for w in ws]
     a1.boxplot(data, tick_labels=[f"{t['w']} {w}\n(n={len(d)})" for w, d in zip(ws, data)], widths=.5)
     for i, d in enumerate(data):
         a1.scatter(np.random.default_rng(0).normal(i + 1, .06, len(d)), d, s=14, alpha=.6, color=COL[i % 4])
     a1.axhline(0, color="#999", lw=1); a1.set_ylabel(t["lift"]); a1.grid(alpha=.25, axis="y")
-    top = pr[:18][::-1]
-    a2.barh([f"{p['rule'].split('_',1)[1]} → {lab(p['answer'])}" for p in top], [p["lift"] for p in top],
-            color=[{1: "#9ecae1", 2: "#4292c6", 3: "#08519c"}[p["w"]] for p in top])
+    top = pr[:18][::-1]; cw = {1: "#9ecae1", 2: "#4292c6", 3: "#08519c"}
+    a2.barh([f"{rule_lab(p['rule'], lang)} → {L(p['answer'])}" for p in top], [p["lift"] for p in top],
+            color=[cw[p["w"]] for p in top])
     a2.set_xlabel(t["lift"]); a2.grid(alpha=.25, axis="x"); a2.tick_params(axis="y", labelsize=9)
-    for w, c in {1: "#9ecae1", 2: "#4292c6", 3: "#08519c"}.items(): a2.bar(0, 0, color=c, label=f"{t['w']} {w}")
+    for w, c in cw.items(): a2.bar(0, 0, color=c, label=f"{t['w']} {w}")
     a2.legend(frameon=False, loc="lower right")
     pos = np.mean([p["lift"] > 0 for p in pr]) * 100
-    fig.suptitle(t["s2"] + f"\n{len(pr)} pairs · {pos:.0f}% > 0 · Spearman ρ(weight, lift) = {res['rho']:.2f}", fontsize=13, weight="bold"); fig.tight_layout()
+    fig.suptitle(t["s2"] + "\n" + t["s2b"].format(n=len(pr), p=pos, r=res["rho"]), fontsize=13, weight="bold"); fig.tight_layout()
     fig.savefig(OUT / f"2_rules_{lang}.png", dpi=130); plt.close(fig)
 
     # 3 occlusion heatmap
     occ = res["occlusion"]; keys = sorted([a for a in occ if max(occ[a]) >= 0.2], key=lambda a: -max(occ[a]))[:14]
     M = np.array([occ[a] for a in keys])
-    fig, ax = plt.subplots(figsize=(10, 0.42 * len(keys) + 2.2))
+    fig, ax = plt.subplots(figsize=(11, 0.5 * len(keys) + 2.4))
     v = np.abs(M).max(); im = ax.imshow(M, cmap="RdBu_r", aspect="auto", vmin=-v, vmax=v)
     ax.set_xticks(range(len(t["groups"])), t["groups"], rotation=20, ha="right")
-    ax.set_yticks(range(len(keys)), [lab(a) for a in keys])
+    ax.set_yticks(range(len(keys)), [L(a) for a in keys])
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):
             ax.text(j, i, f"{M[i,j]:.1f}", ha="center", va="center", fontsize=8, color="white" if abs(M[i, j]) > v * .6 else "black")
-    fig.colorbar(im, ax=ax, shrink=.7); ax.set_title(t["s3"] + "\n" + t["s3c"], fontsize=12)
+    fig.colorbar(im, ax=ax, shrink=.7); ax.set_title(t["s3"] + "\n" + t["s3c"], fontsize=11.5)
     fig.tight_layout(); fig.savefig(OUT / f"3_occlusion_{lang}.png", dpi=130); plt.close(fig)
 
     # 4 follow-up
     fu = res["followup"]
-    fig, axs = plt.subplots(1, 4, figsize=(15, 3.9), sharex=True)
-    for ax, (body, items) in zip(axs, fu.items()):
+    fig, axs = plt.subplots(2, 2, figsize=(13, 7.2), sharex=True)
+    for ax, (body, items) in zip(axs.flat, fu.items()):
         items = items[::-1]
-        ax.barh([lab(a) for a, _ in items], [p for _, p in items], color="#2a9d8f")
-        ax.set_title(t["prev"] + (LABEL_OF[body] if lang == "zh" else BODY_EN[body]), fontsize=12)
+        ax.barh([L(a) for a, _ in items], [p for _, p in items], color="#2a9d8f")
+        ax.set_title(t["prev"] + L(body), fontsize=12)
         ax.grid(alpha=.25, axis="x")
-    axs[0].set_xlabel(t["prob"]); fig.suptitle(t["s4"], fontsize=13, weight="bold"); fig.tight_layout()
+    for ax in axs[1]: ax.set_xlabel(t["prob"])
+    fig.suptitle(t["s4"].format(q=qlab(Q_FU, lang)), fontsize=13, weight="bold"); fig.tight_layout()
     fig.savefig(OUT / f"4_followup_{lang}.png", dpi=130); plt.close(fig)
 
 
@@ -246,7 +295,7 @@ def main():
     res["occlusion"] = occlusion(m); print("occlusion ok")
     res["followup"] = followup(m)
     (ROOT / "results" / "explain.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
-    for lang in ("zh", "en"): plot_all(res, lang)
+    for lang in ("zh", "en", "ja"): plot_all(res, lang)
 
 
 if __name__ == "__main__":
