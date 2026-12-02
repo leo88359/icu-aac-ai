@@ -29,7 +29,7 @@ Existing high-tech AAC boards make the patient search through large sets of word
 
 | | |
 |---|---|
-| Title | *Improving the communication efficiency of artificial airway patients by natural language processing technology* (M.S., Dept. of Biomedical Engineering, National Yang Ming Chiao Tung University, 2022) |
+| Title | *Improving the communication efficiency of artificial airway patients by natural language processing technology* (M.S., Dept. of Biomedical Engineering, National Yang Ming Chiao Tung University, 2022; advisor: Dr. Ying-Hui Lai) |
 | Full thesis | [National Digital Library of Theses and Dissertations in Taiwan](https://hdl.handle.net/11296/meyqk4) (in Traditional Chinese) |
 | Method | Google Chinese BERT plus a "clinical department" embedding layer; 77 fixed answers; 20,430 hand-labeled examples; Android tablet with Google speech recognition and speech synthesis |
 | System evaluation | 30 raters, 16 external questions: MAP 0.67 (0.60 without department), MRR 0.86 (0.78) |
