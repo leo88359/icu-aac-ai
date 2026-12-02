@@ -5,7 +5,7 @@
 An AI-powered communication board for **ICU patients who are awake but cannot speak** because of an endotracheal tube or tracheostomy.
 The AI considers both **what the caregiver asked** and **the patient's current clinical state**, ranks the answers the patient is most likely to want to give, and speaks the chosen answer aloud with one tap.
 
-This is a **reproduction and upgrade of my 2022 master's thesis**. The core idea is kept, the model is replaced with one better suited to 2026, the training data is regenerated and relabeled, and the clinical use scenarios are re-examined.
+This project is a **reproduction and upgrade of the author's 2022 master's thesis**. The core idea is kept, the model is replaced with one better suited to 2026, the training data is regenerated and relabeled, and the clinical use scenarios are re-examined.
 
 **▶ Live demo: <https://leo88359.github.io/icu-aac-ai/>** (Chrome recommended; the AI runs offline in the browser, and no data is uploaded. The UI is in Traditional Chinese.)
 
@@ -180,6 +180,6 @@ tools/       YAML → app JSON conversion (including rule conditions → JavaScr
 
 **Tsung-Tse Ho**
 
-I began my career as a respiratory therapist at a medical center, then moved into medical-technology project management, leading hospital deployments of digital pathology and medical AI. I hold an M.S. in Biomedical Engineering from National Yang Ming Chiao Tung University, and this project builds on my master's thesis.
+Former respiratory therapist at a medical center who moved into medical-technology project management, leading hospital deployments of digital pathology and medical AI. M.S. in Biomedical Engineering, National Yang Ming Chiao Tung University; this project builds on that master's thesis.
 
-I designed the clinical scenarios, reviewed the rules, and shaped the product. The code and simulated data were built in collaboration with an AI assistant (Claude).
+Clinical scenario design, rule review, and product planning by the author; code and simulated data built in collaboration with an AI assistant (Claude).
