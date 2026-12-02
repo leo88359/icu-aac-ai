@@ -1,4 +1,4 @@
-# 臨床狀態 → 病人可能想表達的內容：規則表 v1.0（已經 RT 審核）
+# 臨床狀態 → 病人可能想表達的內容：規則表 v1.0（AI 草擬；作者已決定下方「審核決議」中的關鍵臨床設計，其餘規則尚未逐條臨床審核）
 #
 # 用途：
 #   1. 模擬器用這些規則替每個「病例 × 時間點 × 問句」產生多標籤、分級的標準答案
@@ -101,7 +101,7 @@ rules:
     when: "airway == 'ett'"
     boost: {SENSE_TUBE: 2, BODY_MOUTH: 2, BODY_THROAT: 2, SENSE_DRYMOUTH: 2, NEED_ORALCARE: 2, NEED_MOISTEN: 2, NEED_WHENTUBE: 1}
     reason: "經口插管第 {days_intubated} 天，口腔與喉嚨不適常見"
-    note: 依 RT 審核意見，所有 ETT 病人常駐此規則
+    note: 依作者決議，所有 ETT 病人常駐此規則
 
   - id: R08_weaning
     name: 脫離呼吸器訓練中
@@ -303,7 +303,7 @@ rules:
     boost: {NEED_GLASSES: 2, SOCIAL_NOTUNDERSTAND: 1, YN_REPEAT: 1}
     reason: "{age} 歲，可能需要眼鏡或助聽器"
 
-# ═════════ 三、審核決議（2026-12-02，RT Tsung-Tse Ho） ═════════
+# ═════════ 三、作者決議（2026-12-02，Tsung-Tse Ho） ═════════
 decisions:
   - 禁食時醫護問「想吃什麼」：飲食選項降到最後並標示「禁食中」（問了不代表當下會給吃）
   - R07：所有經口插管病人常駐，權重維持 2

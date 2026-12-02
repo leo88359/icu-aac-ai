@@ -26,7 +26,7 @@ flowchart TB
     W --> O
 ```
 
-> Clinical rules: 39 rules, reviewed by a respiratory therapist. Auto labels: 0–3 points per answer. Model: question + clinical features → scores for 129 answers. Example AI reason: "SpO₂ 88%".
+> Clinical rules: 39 rules, drafted by AI with key clinical decisions made by the author. Auto labels: 0–3 points per answer. Model: question + clinical features → scores for 129 answers. Example AI reason: "SpO₂ 88%".
 
 **One rule table does two jobs.**
 
@@ -118,7 +118,7 @@ flowchart TB
 
 ## 6. Summary: explaining this AI in one paragraph
 
-> A respiratory therapist wrote clinical experience into a rule table. We used it to label many simulated situations, then trained a small Chinese language model (bge-small-zh) to learn "question + patient's current state → what the patient most likely wants to say".
+> Common ICU clinical situations were organized into a rule table. We used it to label many simulated situations, then trained a small Chinese language model (bge-small-zh) to learn "question + patient's current state → what the patient most likely wants to say".
 > The same rules run live in the app to produce the "AI reasons". The explainability analysis shows the model agrees with the rules (97% of rule→answer pairs, with stronger effects for higher weights) and learned smooth responses around the rule thresholds. It also understands everyday phrasings and speech-recognition typos that rules can't handle.
 
 ### Limitations

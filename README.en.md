@@ -9,6 +9,8 @@ This project is a **reproduction and upgrade of the author's 2022 [master's thes
 
 **▶ Live demo: <https://leo88359.github.io/icu-aac-ai/>** (Chrome recommended; the AI runs offline in the browser, and no data is uploaded. The UI is in Traditional Chinese.)
 
+**🎬 Walkthrough video (about 2 min, Traditional Chinese narration and subtitles): [assets/video/icu-aac-ai_intro.mp4](assets/video/icu-aac-ai_intro.mp4)**
+
 | Caregiver question | Patient-initiated | Urgent alert |
 |---|---|---|
 | ![Caregiver mode](assets/01-caregiver.jpg) | ![Patient-initiated mode](assets/04-patient-mode.jpg) | ![Urgent alert](assets/05-urgent-alert.jpg) |
@@ -55,7 +57,7 @@ Every suggestion also shows an **AI rationale** (e.g., "SpO₂ 89%, −7 in 10 m
 flowchart TB
   subgraph Data["Data (all simulated)"]
     T["21 case<br/>templates"] --> S["Case simulator<br/>200 cases"]
-    R["39 clinical rules<br/>RT-reviewed"] --> L["Multi-label<br/>graded labels"]
+    R["39 clinical<br/>rules"] --> L["Multi-label<br/>graded labels"]
     Q["Question bank<br/>colloquial<br/>+ ASR typos"] --> L
     S --> L
   end
@@ -73,7 +75,7 @@ flowchart TB
 
 ### Data
 - **Case simulator**: 21 templates (pneumonia, COPD, ARDS, heart failure, MI with shock, sepsis, GI bleeding, pancreatitis, abdominal surgery, cardiac surgery, aortic dissection, lobectomy and esophagectomy, craniotomy, trauma, hip fracture, burns with grafting…). Each template defines physiological baselines and typical events; 200 cases × 8 time points are generated.
-- **Clinical rules** ([`data/clinical_rules.yaml`](data/clinical_rules.yaml)): 39 rules mapping clinical state to what the patient probably wants to say. For example, a high-pressure ventilator alarm plus a long time since the last suction → "please suction me" and "I feel phlegm stuck". Each rule was reviewed from a respiratory therapist's perspective; review decisions are recorded in the file.
+- **Clinical rules** ([`data/clinical_rules.yaml`](data/clinical_rules.yaml)): 39 rules mapping clinical state to what the patient probably wants to say. For example, a high-pressure ventilator alarm plus a long time since the last suction → "please suction me" and "I feel phlegm stuck". The rule table was drafted by AI from common clinical situations; the author made several key clinical design decisions (e.g. how to handle NPO patients, using CPOT for pain), which are recorded in the file. The remaining rules have not yet been clinically reviewed one by one.
 - **Question bank** ([`data/question_bank.yaml`](data/question_bank.yaml)): 24 caregiver intents (including follow-ups) and 5 patient-initiated categories, with colloquial Taiwanese Mandarin, honorifics, and common speech-recognition errors.
 - **Labels**: changed from one correct answer per question to **multiple answers with graded relevance (0–3)**, reflecting that most questions have several reasonable answers.
 - **Split**: by case, so the same patient never appears in both training and test. The test set also uses only question phrasings unseen in training.
@@ -183,4 +185,4 @@ tools/       YAML → app JSON conversion (including rule conditions → JavaScr
 
 Former respiratory therapist at a medical center who moved into medical-technology project management, leading hospital deployments of digital pathology and medical AI. M.S. in Biomedical Engineering, National Yang Ming Chiao Tung University; this project builds on that master's thesis.
 
-Clinical scenario design, rule review, and product planning by the author; code and simulated data built in collaboration with an AI assistant (Claude).
+Clinical scenario design, key clinical decisions, and product planning by the author; code and simulated data built in collaboration with an AI assistant (Claude).
