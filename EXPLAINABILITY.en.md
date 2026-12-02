@@ -16,15 +16,17 @@ All charts are computed with **the same int8 ONNX model the app loads** (reprodu
 
 ```mermaid
 flowchart TB
-    S["Patient state<br/>vitals, ventilator, nursing events"] --> R["Clinical rule table<br/>39 rules, RT-reviewed"]
-    R -->|"training time"| L["Auto labels<br/>0–3 per answer"]
-    L --> M["Model training<br/>question + features → 129 scores"]
-    R -->|"app runtime"| W["AI reason text<br/>e.g. SpO₂ 88%"]
+    S["Patient state"] --> R["Clinical rules"]
+    R -->|"training"| L["Auto labels"]
+    L --> M["Model training"]
+    R -->|"app runtime"| W["AI reasons"]
     Q["Caregiver question"] --> M2["Trained model"]
     S --> M2
     M2 --> O["Ranked options"]
     W --> O
 ```
+
+> Clinical rules: 39 rules, reviewed by a respiratory therapist. Auto labels: 0–3 points per answer. Model: question + clinical features → scores for 129 answers. Example AI reason: "SpO₂ 88%".
 
 **One rule table does two jobs.**
 
@@ -91,15 +93,17 @@ We mask one group of clinical data (replace it with the training mean) and measu
 
 ```mermaid
 flowchart TB
-    A["Patient picks: Chest"] --> F{"follow_up field<br/>designed by an RT"}
-    F -->|"body part → SENSE"| Q1["What does your chest feel like?"]
-    F -->|"pain → PAIN_SCALE"| Q2["How bad, 0–10?"]
-    F -->|"itch, numb, SOB… → LEVEL"| Q3["How severe?"]
+    A["Patient picks: chest"] --> F{"follow_up field"}
+    F -->|"body part"| Q1["Ask sensation"]
+    F -->|"pain"| Q2["Ask pain score"]
+    F -->|"itch, numb, SOB"| Q3["Ask severity"]
     F -->|"others"| E["No follow-up"]
-    Q1 --> M["Model input: question + [prev: chest] + features"]
-    M --> P["Body→sense map keeps related<br/>senses on the main screen"]
-    P --> C["Full sentence spoken:<br/>My chest feels tight."]
+    Q1 --> M["Model ranks options"]
+    M --> P["Body→sense map"]
+    P --> C["Speak full sentence"]
 ```
+
+> Example: pick 胸部 (chest) → follow-up 「你的胸口是什麼樣的感覺？」 ("What does your chest feel like?") → model input "question + ［上一輪：胸部］ + clinical features" → related sensations stay on the main screen, the rest go to "More options" → speaks 「我的胸口覺得悶悶的。」 ("My chest feels tight.")
 
 1. **Whether and what to ask next** comes from the `follow_up` field in the answer bank. This is a **rule**: clinical workflow is not left to the model. For example, choosing "pain" always leads to the pain score question. Only 29 of 129 answers trigger a follow-up (21 body parts and 8 sensations that need a severity). Needs, food, yes/no, people, feelings, severity levels, pain scores, and sensations that are already specific (thirsty, nauseous, hot, cold…) are spoken right away with no follow-up. Urgent answers (can't get air, chest pain, palpitations) have no follow-up either; they trigger the full-screen alert instead.
 2. **Which options to show** comes from the **model**. Its text input includes the previous answer (`What's wrong there? [prev: chest]`). In the training data, follow-up labels give points only to senses related to that body part, and 0 to everything else, so the model learned the body→sense mapping:
