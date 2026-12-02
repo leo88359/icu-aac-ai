@@ -20,11 +20,12 @@ const app = {
 // ─────────────────────── 載入 ───────────────────────
 async function boot() {
   const get = (p) => fetch(p).then((r) => r.json());
-  const [answers, rules, cases, buttons, spec, vocab] = await Promise.all([
+  const [answers, rules, cases, buttons, bodySense, spec, vocab] = await Promise.all([
     get("data/answers.json"), get("data/rules.json"), get("data/cases.json"),
-    get("data/patient_buttons.json"), get("model/feature_spec.json"), fetch("model/vocab.txt").then((r) => r.text()),
+    get("data/patient_buttons.json"), get("data/body_sense.json"),
+    get("model/feature_spec.json"), fetch("model/vocab.txt").then((r) => r.text()),
   ]);
-  app.data = { answers: answers.answers, categories: answers.categories, rules, cases, buttons };
+  app.data = { answers: answers.answers, categories: answers.categories, rules, cases, buttons, bodySense };
   app.spec = spec;
   app.tok = new WordPieceTokenizer(vocab, { maxLen: spec.max_len || 48 });
   buildStaticUI();
@@ -125,10 +126,19 @@ async function rank(text, { scope = null } = {}) {
 async function runQuery(q) {
   app.last = q;
   const modelText = q.prev ? `${q.text}［上一輪：${q.prev.label}］` : q.text;
-  const { items, ms } = await rank(modelText, { scope: q.scope });
+  let { items, ms } = await rank(modelText, { scope: q.scope });
   if (app.last !== q) return; // 已有更新的查詢
+  // 多輪追問：把選項組成有主詞的完整句子（例：「我的胸口覺得悶悶的。」）
+  if (q.compose) items = items.map((a) => ({ ...a, text: q.compose(a) }));
+  // 多輪追問：與上一輪部位相關的選項放主畫面，其餘移到「更多選項」
+  let mainCount = SHOW_TOP;
+  if (q.prefer) {
+    const pref = items.filter((a) => a.urgentPinned || q.prefer.includes(a.id));
+    items = [...pref, ...items.filter((a) => !pref.includes(a))];
+    mainCount = Math.min(SHOW_TOP, pref.length);
+  }
   $("questionLine").innerHTML = `${esc(q.title)}<small>${q.prev ? `接續上一輪：${esc(q.prev.label)}｜` : ""}${app.ranker.ready ? `AI 排序 ${ms.toFixed(0)} ms` : "規則排序（模型未就緒）"}</small>`;
-  renderAnswers(items);
+  renderAnswers(items, mainCount);
 }
 
 function rerun() { if (app.last) runQuery(app.last); }
@@ -141,9 +151,9 @@ function tile(a, i, small = false) {
     <span class="label">${esc(a.label)}</span><span class="text">${esc(a.text)}</span>${tag}${small ? "" : why}</button>`;
 }
 
-function renderAnswers(items) {
-  const main = items.slice(0, SHOW_TOP);
-  const rest = items.slice(SHOW_TOP);
+function renderAnswers(items, mainCount = SHOW_TOP) {
+  const main = items.slice(0, mainCount);
+  const rest = items.slice(mainCount);
   $("answers").innerHTML = main.map((a, i) => tile(a, i)).join("");
   $("moreAnswers").innerHTML = rest.map((a, i) => tile(a, i, true)).join("");
   $("moreWrap").hidden = rest.length === 0;
@@ -170,23 +180,37 @@ function askPatient(btn) {
 }
 
 // 病人點選答案
+const stripEnd = (t) => t.replace(/[。！!？?]+$/, "");
+
 function choose(id) {
   const a = app.itemsById?.[id] || app.data.answers.find((x) => x.id === id);
   if (!a) return;
-  speak(a.text);
+  // 部位單獨唸出「我的胸口。」語意不完整 → 改為「我的胸口不舒服。」
+  const sentence = a.category === "BODY" && a.follow_up === "SENSE" ? `${stripEnd(a.text)}不舒服。` : a.text;
+  speak(sentence);
   const urgent = URGENT_IDS.includes(id) || id === "LEVEL_SEVERE";
-  logEntry("a", a.text, urgent);
-  toast(`🔊 ${a.text}`);
+  logEntry("a", sentence, urgent);
+  toast(`🔊 ${sentence}`);
   if (urgent) showAlert(a.label);
   app.prev = { id, label: a.label, at: Date.now() };
   renderPrevChip();
-  // 多輪逐步收斂：部位 → 感受 → 程度 / 疼痛分數
+  // 多輪逐步收斂：部位 → 感受 → 程度 / 疼痛分數，每一層都組成有主詞的完整句子
+  app.painContext = stripEnd(a.text);
   if (a.follow_up === "PAIN_SCALE") return setTimeout(openPain, 600);
   if (a.follow_up === "SENSE") {
-    return setTimeout(() => runQuery({ text: "那裡是什麼樣的感覺", title: `${a.label}：是什麼樣的感覺？`, prev: app.prev, scope: ["SENSE"] }), 600);
+    const body = stripEnd(a.text); // 例：我的胸口
+    return setTimeout(() => runQuery({
+      text: "那裡是什麼樣的感覺", title: `${a.label}：是什麼樣的感覺？`, prev: app.prev, scope: ["SENSE"],
+      prefer: [...(app.data.bodySense[a.id] || []), ...URGENT_IDS],
+      compose: (s) => (s.text.startsWith("覺得") ? `${body}${s.text}` : s.text),
+    }), 600);
   }
   if (a.follow_up === "LEVEL") {
-    return setTimeout(() => runQuery({ text: "有多嚴重", title: `${a.label}：有多嚴重？`, prev: app.prev, scope: ["LEVEL"] }), 600);
+    const base = stripEnd(a.text); // 例：我的胸口覺得悶悶的
+    return setTimeout(() => runQuery({
+      text: "有多嚴重", title: `${a.label}：有多嚴重？`, prev: app.prev, scope: ["LEVEL"],
+      compose: (l) => `${base}，${l.text}`,
+    }), 600);
   }
 }
 
@@ -202,7 +226,9 @@ function renderPrevChip() {
 function openPain() { $("painDialog").showModal(); }
 function choosePain(n) {
   $("painDialog").close();
-  const text = n === 0 ? "我現在不痛。" : `我的疼痛大概是 ${n} 分。`;
+  const ctx = app.painContext && /痛/.test(app.painContext) ? app.painContext : null; // 例：我的胸口覺得痛痛的
+  const text = n === 0 ? "我現在不痛。" : ctx ? `${ctx}，大概 ${n} 分。` : `我的疼痛大概是 ${n} 分。`;
+  app.painContext = null;
   speak(text); logEntry("a", text, n >= 7); toast(`🔊 ${text}`);
   if (n >= 7) showAlert(`疼痛 ${n} 分`);
 }
@@ -263,7 +289,7 @@ function buildStaticUI() {
   $("answers").onclick = pick; $("moreAnswers").onclick = pick;
   $("btnMore").onclick = () => { const m = $("moreAnswers"); m.hidden = !m.hidden; };
   document.querySelectorAll("[data-quick]").forEach((b) => (b.onclick = () => choose(b.dataset.quick)));
-  $("btnPain").onclick = openPain;
+  $("btnPain").onclick = () => { app.painContext = null; openPain(); };
 
   const colors = ["#2f9e6b", "#4aa66a", "#73b062", "#9bb957", "#c3bf4c", "#e0b443", "#e89a3c", "#ea7d36", "#e35d32", "#d63f2f", "#b5262a"];
   $("painScale").innerHTML = colors.map((c, i) => `<button style="background:${c}" data-n="${i}">${i}</button>`).join("");

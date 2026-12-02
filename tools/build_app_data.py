@@ -51,6 +51,7 @@ def main():
         "rules.json": rules,
         "cases.json": cases,
         "patient_buttons.json": qb["patient_initiated"],
+        "body_sense.json": next(i for i in qb["caregiver_intents"] if i["id"] == "fu_body_sense")["body_prior"],
     }
     for name, obj in files.items():
         (OUT / name).write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
