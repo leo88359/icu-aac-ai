@@ -111,6 +111,7 @@ button { font: inherit; cursor: pointer; }
 .answers.small .ans .label { font-size: 1.1rem; }
 .answers.small .ans .text, .answers.small .ans .why { display: none; }
 .more { margin-top: 12px; }
+.more-all { margin-top: 10px; display: block; }
 
 .quickbar { position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 12px 0; background: linear-gradient(transparent, var(--bg) 30%); margin-top: 16px; }
 .quickbar button { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 12px 4px; font-size: 1.05rem; font-weight: 600; }
@@ -120,7 +121,8 @@ button { font: inherit; cursor: pointer; }
 .log h2 { font-size: 1rem; margin: 0 0 8px; }
 .log ol { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .log li { font-size: .88rem; padding: 6px 10px; border-radius: 10px; max-width: 92%; }
-.log li.q { background: #eef2f3; align-self: flex-start; }
+.log li.q, .log li.auto { background: #eef2f3; align-self: flex-start; }
+.log li.auto { background: #e6f3f5; }
 .log li.a { background: #dff1ec; align-self: flex-end; }
 .log li.a.urgent { background: var(--danger-bg); color: var(--danger); font-weight: 600; }
 .log li time { display: block; font-size: .7rem; color: var(--muted); }

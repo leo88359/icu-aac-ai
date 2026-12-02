@@ -52,9 +52,9 @@ if (globalThis.speechSynthesis) {
   speechSynthesis.onvoiceschanged = pickVoice;
 }
 
-export function speak(text, { rate = 0.95 } = {}) {
+export function speak(text, { rate = 0.95, queue = false } = {}) {
   if (!globalThis.speechSynthesis) return;
-  speechSynthesis.cancel();
+  if (!queue) speechSynthesis.cancel(); // queue=true：排在目前語音之後播放
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "zh-TW";
   if (voice) u.voice = voice;

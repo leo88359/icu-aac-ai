@@ -1,5 +1,5 @@
 // Service Worker：第一次開啟後快取 App 與 AI 模型，之後可離線使用
-const VERSION = "v9";
+const VERSION = "v10";
 const SHELL = [
   "./", "index.html", "css/app.css", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png",
   "js/main.js", "js/engine.js", "js/simulator.js", "js/model.js", "js/speech.js",

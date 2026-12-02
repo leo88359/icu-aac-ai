@@ -155,10 +155,15 @@ function renderAnswers(items, mainCount = SHOW_TOP) {
   const main = items.slice(0, mainCount);
   const rest = items.slice(mainCount);
   $("answers").innerHTML = main.map((a, i) => tile(a, i)).join("");
-  $("moreAnswers").innerHTML = rest.map((a, i) => tile(a, i, true)).join("");
+  // 「更多選項」只放第二批（模型分數接下來最高的幾個），其餘收在「其他選項」
+  const second = rest.slice(0, SHOW_TOP), others = rest.slice(SHOW_TOP);
+  $("moreAnswers").innerHTML = second.map((a, i) => tile(a, i, true)).join("");
+  $("allAnswers").innerHTML = others.map((a, i) => tile(a, i, true)).join("");
   $("moreWrap").hidden = rest.length === 0;
-  $("moreAnswers").hidden = true;
-  $("btnMore").textContent = `更多選項（${rest.length}）▾`;
+  $("moreAnswers").hidden = true; $("allAnswers").hidden = true; $("btnAll").hidden = true;
+  $("btnMore").textContent = `更多選項（${second.length}）▾`;
+  $("btnAll").textContent = `其他選項（${others.length}）▾`;
+  app.othersCount = others.length;
   app.itemsById = Object.fromEntries(items.map((a) => [a.id, a]));
 }
 
@@ -181,6 +186,13 @@ function askPatient(btn) {
 
 // 病人點選答案
 const stripEnd = (t) => t.replace(/[。！!？?]+$/, "");
+// 病人的第一人稱句子 → 系統追問用的第二人稱（我的胸口 → 你的胸口；我覺得 → 你覺得）
+const toYou = (t) => t.replace(/^我的/, "你的").replace(/^我/, "你");
+// 系統自動追問：醫護此時沒有開口，由系統把問題唸給病人聽（排在病人回答的語音之後）
+function askAloud(q) {
+  speak(q, { queue: true });
+  logEntry("auto", q);
+}
 const LOCAL_SENSES = ["SENSE_PAIN", "SENSE_ITCH", "SENSE_SORE", "SENSE_NUMB", "SENSE_BLOAT", "SENSE_DIZZY", "SENSE_TIGHT"];
 
 function choose(id) {
@@ -197,11 +209,17 @@ function choose(id) {
   renderPrevChip();
   // 多輪逐步收斂：部位 → 感受 → 程度 / 疼痛分數，每一層都組成有主詞的完整句子
   app.painContext = stripEnd(a.text);
-  if (a.follow_up === "PAIN_SCALE") return setTimeout(openPain, 600);
+  if (a.follow_up === "PAIN_SCALE") {
+    const q = `${toYou(app.painContext)}，有多痛？請選 0 到 10 分。`;
+    askAloud(q);
+    return setTimeout(() => openPain(q), 600);
+  }
   if (a.follow_up === "SENSE") {
     const body = stripEnd(a.text); // 例：我的胸口
+    const q = `${toYou(body)}是什麼樣的感覺？`; // 例：你的胸口是什麼樣的感覺？
+    askAloud(q);
     return setTimeout(() => runQuery({
-      text: "那裡是什麼樣的感覺", title: `${a.label}：是什麼樣的感覺？`, prev: app.prev, scope: ["SENSE"],
+      text: "那裡是什麼樣的感覺", title: q, prev: app.prev, scope: ["SENSE"],
       // 只放與該部位相關的感受；危急症狀只有在臨床規則觸發時（urgentPinned）才會置頂
       prefer: app.data.bodySense[a.id] || [],
       // 局部感受接部位（我的胸口覺得悶悶的）；全身性感受用「我」當主詞（我覺得很喘）
@@ -210,8 +228,10 @@ function choose(id) {
   }
   if (a.follow_up === "LEVEL") {
     const base = stripEnd(a.text); // 例：我的胸口覺得悶悶的
+    const q = `${toYou(base)}，有多嚴重？`; // 例：你的胸口覺得悶悶的，有多嚴重？
+    askAloud(q);
     return setTimeout(() => runQuery({
-      text: "有多嚴重", title: `${a.label}：有多嚴重？`, prev: app.prev, scope: ["LEVEL"],
+      text: "有多嚴重", title: q, prev: app.prev, scope: ["LEVEL"],
       compose: (l) => `${base}，${l.text}`,
     }), 600);
   }
@@ -226,7 +246,10 @@ function renderPrevChip() {
 }
 
 // ─────────────────────── 疼痛量表、警示、紀錄 ───────────────────────
-function openPain() { $("painDialog").showModal(); }
+function openPain(question = "現在有多痛？") {
+  $("painDialog").querySelector("h2").textContent = question;
+  $("painDialog").showModal();
+}
 function choosePain(n) {
   $("painDialog").close();
   const ctx = app.painContext && /痛/.test(app.painContext) ? app.painContext : null; // 例：我的胸口覺得痛痛的
@@ -246,7 +269,7 @@ function logEntry(kind, text, urgent = false) {
   const li = document.createElement("li");
   li.className = `${kind}${urgent ? " urgent" : ""}`;
   const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-  const who = { q: "醫護", a: "病人", sys: "系統" }[kind];
+  const who = { q: "醫護", a: "病人", sys: "系統", auto: "系統追問" }[kind];
   li.innerHTML = `<time>${t} ${who}</time>${esc(text)}`;
   $("log").prepend(li);
 }
@@ -289,8 +312,13 @@ function buildStaticUI() {
   if (!asrSupported) $("btnMic").title = "此瀏覽器不支援語音辨識，請用文字輸入";
 
   const pick = (e) => { const b = e.target.closest(".ans"); if (b) choose(b.dataset.id); };
-  $("answers").onclick = pick; $("moreAnswers").onclick = pick;
-  $("btnMore").onclick = () => { const m = $("moreAnswers"); m.hidden = !m.hidden; };
+  $("answers").onclick = pick; $("moreAnswers").onclick = pick; $("allAnswers").onclick = pick;
+  $("btnMore").onclick = () => {
+    const m = $("moreAnswers"); m.hidden = !m.hidden;
+    $("btnAll").hidden = m.hidden || !app.othersCount;
+    if (m.hidden) $("allAnswers").hidden = true;
+  };
+  $("btnAll").onclick = () => { const a = $("allAnswers"); a.hidden = !a.hidden; };
   document.querySelectorAll("[data-quick]").forEach((b) => (b.onclick = () => choose(b.dataset.quick)));
   $("btnPain").onclick = () => { app.painContext = null; openPain(); };
 
