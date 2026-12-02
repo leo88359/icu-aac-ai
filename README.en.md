@@ -89,10 +89,10 @@ Relevant = graded label ≥ 2. Metrics are computed on the final ranking the app
 
 | Setting | Model | MAP | MRR | Top-3 | Patient-initiated MAP | Yes/No MAP |
 |---|---|---|---|---|---|---|
-| Text only | bge-small-zh | 0.681 | 0.827 | 0.877 | 0.715 | 0.830 |
-| Text + department (thesis design) | bge-small-zh | 0.717 | 0.836 | 0.879 | 0.783 | 0.846 |
-| Text + department (thesis model) | bert-base-chinese | 0.724 | 0.840 | 0.895 | 0.782 | 0.853 |
-| **Text + full clinical data (this project)** | **bge-small-zh** | **0.793** | **0.874** | **0.892** | **0.922** | **0.882** |
+| Text only | bge-small-zh | 0.681 | 0.827 | 0.877 | 0.715 | 0.829 |
+| Text + department (thesis design) | bge-small-zh | 0.716 | 0.836 | 0.880 | 0.783 | 0.843 |
+| Text + department (thesis model) | bert-base-chinese | 0.725 | 0.844 | 0.898 | 0.783 | 0.856 |
+| **Text + full clinical data (this project)** | **bge-small-zh** | **0.793** | **0.875** | **0.892** | **0.922** | **0.881** |
 
 ![Ablation](results/ablation.png)
 
@@ -121,7 +121,7 @@ Relevant = graded label ≥ 2. Metrics are computed on the final ranking the app
 ## 7. Limitations
 
 - **The data is simulated.** The model essentially learns the clinical logic in the rule table, and the test set comes from the same logic. The scores show how well the model learned that logic; they are **not real-world clinical accuracy**.
-- The model alone places urgent symptoms in the top 3 only 55% of the time, so the app pins them with a deterministic rule instead of relying on the model.
+- The model alone places urgent symptoms in the top 3 only 54% of the time, so the app pins them with a deterministic rule instead of relying on the model.
 - The quantized model's ranking diverges from the original when padded batches are used, so the app always runs a single unpadded query.
 - Speech recognition depends on browser support (best in Chrome and Edge).
 - This is a prototype: not clinically validated, and not a medical device.
